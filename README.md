@@ -68,6 +68,26 @@ node tools/render.mjs 1
 `tools/render.mjs <chapter>` drives headless Chrome (Playwright), seeks every frame at 30 fps with the full sample
 count, pipes the frames to ffmpeg and muxes the offline-rendered sound.
 
+## Bell ringers: one game per slide
+
+Separate from the five experiences above, `bell/` and `games/` hold **bell ringers** in the Tiny Diorama style:
+a round town on a turntable where a toy car drives to one stop per slide, and the student answers 3 questions
+at each stop. Every question is marked correct or incorrect, and a score card can be copied as text.
+
+- `games/slide-NN.js`: one game per slide (slides 2 to 7 so far; slide 1 is the title slide)
+- `bell/world.js`, `bell/player.html`: the shared diorama and the page around it
+- `bell/<slides>/index.html`: compiled bell ringers, live at `https://50s.johnshawler.com/bell/<slides>/`
+  and at `https://johnshawler.com/50s/<slides>`
+
+To make the bell ringer for the slides covered yesterday:
+
+```bash
+python3 tools/make_bell.py 1-7
+```
+
+`bell/board.html?slides=2-7` renders a storyboard still of every stop. `BELLRINGER_BRIEF.md` explains the whole
+system, how to write a new slide's game, and how to start the same thing for another PowerPoint.
+
 ## Facts shown
 
 All dates and numbers come from the slide faces: the 45 in 1949, the pocket transistor radio in 1954, U.S. homes
