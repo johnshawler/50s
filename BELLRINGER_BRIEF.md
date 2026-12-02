@@ -67,8 +67,9 @@ python3 tools/make_bell.py 8-10
 2. Write `bell/deck.json` with the deck name, the game's title, the hub label and the no-game slides.
 3. Turn on GitHub Pages (branch `main`, folder `/`) and add the `CNAME` file for the domain.
 4. In `bell/deck.json` set `name` (the game's title on the start screen, like "Spin the Fifties") and `hub`
-   (four short words for the label of the giant record in the middle of town: top, bottom, left, right). The
-   shared files contain no topic words.
+   (four short words for the label of the giant record in the middle of town: top, bottom, left, right), and
+   `turnIn` (the line on the score card telling students how to hand it in, for example "Take a screenshot here
+   and attach it to your Schoology assignment."). The shared files contain no topic words.
 
 ## Reading the deck
 
@@ -166,8 +167,9 @@ paints, the same small motions (hops, wobbles, spins, puffs, lights coming on).
 
 - Every question is marked **correct** or **incorrect** on the first answer. No points, no stars, no retries.
 - The score card shows name, date, attempt number, "X of N correct" and the percent, every question with ✓ or ✗,
-  and what the student answered when it was wrong. **Copy results as text** puts it on the clipboard for the
-  class's learning system.
+  and what the student answered when it was wrong, laid out to fit on one screen. Its `turnIn` line (from
+  `deck.json`) tells students how to hand it in. For the 1950s deck: take a screenshot and attach it to the
+  Schoology assignment. **Copy results as text** is there as a backup.
 - Progress saves in the browser (`localStorage`, one key per bell ringer). Reloading continues where the
   student stopped, and an answer cannot be changed. "Start over" raises the attempt number.
 - Nothing is sent to a server. If the teacher wants a whole-class view, raise it as a storyboard decision.
@@ -180,7 +182,9 @@ paints, the same small motions (hops, wobbles, spins, puffs, lights coming on).
 3. Reload in the middle: the page must welcome the student back and continue at the next question.
 4. Check phone width (375 px): no sideways scrolling, and the tray sits under the picture.
 5. Check the console has no errors, and look at a screenshot of every stop and of the score card.
-6. Check "Copy results as text".
+6. Check "Copy results as text", and that the whole score card fits on a 1366×768 screen for a screenshot.
+7. Check the sound really plays (see Traps): in the browser, the AudioContext must be `running` and its
+   `currentTime` must advance.
 
 ## Publishing
 
@@ -205,5 +209,10 @@ deploying a copy of that Worker with a new route and upstream.
   field. Stills use 16 samples. Keep stops light (a few dozen meshes) so school Chromebooks keep up.
 - **Overlap.** Before adding a big building, check its corners against the wedge limits above. Neighbouring
   stops collide near the hub first.
+- **Sound.** Schedule background sound a few seconds ahead at a time, never for the whole session. Scheduling
+  30 minutes of record crackle at the start created about 6,400 sound sources and silenced the game on real
+  machines. The player places every sound on the audio clock (`at()` in `player.html`), so sounds still land
+  on their picture if the audio clock drifts. The in-app preview pane has no real audio device, and its audio
+  clock runs slow, so confirm sound in a normal browser.
 - **Timing.** The player waits after each answer for its animation (choose 2 s, type 2.8 s, pick 4.2 s, count
   2.6 s, beats 5.4 s). If a new game's animation runs longer, raise the matching hold in `player.html`.
