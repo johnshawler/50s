@@ -1,0 +1,11 @@
+{
+  // The "fifties-bell-ringers" Worker forwards johnshawler.com/50s/<slides> to 50s.johnshawler.com/bell/<slides>/.
+  // The route only covers /50s/*, so the rest of johnshawler.com is not touched. Deploy: npx wrangler deploy
+  "name": "fifties-bell-ringers",
+  "main": "src/index.js",
+  "account_id": "2d73d5268dae20c95060c5c73f540af4",
+  "compatibility_date": "2026-11-18",
+  "workers_dev": false,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "routes": [{ "pattern": "johnshawler.com/50s/*", "zone_name": "johnshawler.com" }]
+}

@@ -186,7 +186,8 @@ paints, the same small motions (hops, wobbles, spins, puffs, lights coming on).
 
 Push to `main`. GitHub Pages serves `https://<domain>/bell/<slides>/`. For the 1950s deck, a Cloudflare Worker
 also forwards `https://johnshawler.com/50s/<slides>` to `https://50s.johnshawler.com/bell/<slides>/`. It's the
-`fifties-bell-ringers` Worker, with route `johnshawler.com/50s/*`. A new deck can get the same short link by
+`fifties-bell-ringers` Worker in `tools/worker/` (route `johnshawler.com/50s/*`; deploy with `npx wrangler deploy`
+from that folder). A new deck can get the same short link by
 deploying a copy of that Worker with a new route and upstream.
 
 ## Traps already found
