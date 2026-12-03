@@ -34,9 +34,12 @@ button:disabled{cursor:default}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #cv.hand{cursor:pointer}
 .ov{position:absolute;font-size:calc(var(--u) * 1.45)}
-.cap{left:2.2%;top:3.5%;max-width:62%;background:rgba(251,246,236,.96);border-radius:.8em;padding:.5em .8em .55em;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.cap{font-size:calc(var(--u) * 1.6);left:2.2%;top:3.5%;max-width:60%;background:rgba(251,246,236,.97);border-radius:.8em;padding:.55em .85em .6em;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .cap .k{display:block;font:600 .78em/1.1 "Fredoka";color:var(--accent);letter-spacing:.03em;text-transform:uppercase;margin-bottom:.2em}
-.cap .p{font:500 1.05em/1.25 "Fredoka"}
+.cap .p{display:block;font:500 1.12em/1.25 "Fredoka"}
+.cap .it{display:flex;align-items:center;gap:.5em;margin-top:.4em;background:#fff;border-radius:.6em;padding:.35em .7em;font:600 1.18em/1.2 "Fredoka";box-shadow:inset 0 0 0 2px var(--mustard)}
+.cap .it[hidden]{display:none}
+.cap .it i{width:1em;height:1em;border-radius:50%;flex:none;box-shadow:0 0 0 .22em #1d1f26}
 .fb{right:2.2%;top:3.5%;max-width:34%;border-radius:.8em;padding:.45em .8em;font:500 1em/1.25 "Fredoka";color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
 .fb b{display:block;font-size:1.15em}
 .fb.y{background:var(--good)} .fb.n{background:var(--bad)}
@@ -79,14 +82,18 @@ button:disabled{cursor:default}
 .list .m{flex:none;width:1.4em;font-weight:800;text-align:center}
 .list .y .m{color:var(--good)} .list .n .m{color:var(--bad)}
 .list small{display:block;color:var(--soft)}
-.sheet.wide{max-width:1120px;padding:16px 20px}
+/* the score card covers the whole window, so a long bell ringer still fits on one screen for a screenshot */
+#card.screen{position:fixed;z-index:8;padding:12px}
+.sheet.wide{max-width:1340px;padding:14px 20px}
+.sheet.wide h2{font-size:32px}
 .cardhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 24px}
 .cardhead p{margin:2px 0}
-.shot{background:var(--mustard);border-radius:10px;padding:8px 14px;font:600 18px/1.25 "Fredoka";margin:10px 0 6px}
-.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px 18px}
-.blk h3{font:600 15px "Fredoka";margin:8px 0 2px;color:var(--slate)}
+.shot{background:var(--mustard);border-radius:10px;padding:7px 14px;font:600 17px/1.25 "Fredoka";margin:8px 0 4px}
+.blocks{column-gap:20px}
+.blk{break-inside:avoid;padding:6px 0 2px}
+.blk h3{font:600 15px "Fredoka";margin:0 0 2px;color:var(--slate)}
 .blk ul{list-style:none;margin:0;padding:0}
-.blk li{display:flex;gap:6px;padding:3px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.3}
+.blk li{display:flex;gap:6px;padding:2px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.28}
 .blk .m{flex:none;width:1.2em;font-weight:800;text-align:center}
 .blk .y .m{color:var(--good)} .blk .n .m{color:var(--bad)}
 .blk small{display:block;color:var(--bad)}
@@ -120,7 +127,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,
         <div class="screen" id="title"><div class="sheet" id="titleSheet"></div></div>
         <div class="screen" id="card" hidden><div class="sheet" id="cardSheet"></div></div>
       </div>
-      <div class="ov cap" id="cap" hidden><span class="k" id="capK"></span><span class="p" id="capP"></span></div>
+      <div class="ov cap" id="cap" hidden><span class="k" id="capK"></span><span class="p" id="capP"></span><span class="it" id="capI" hidden></span></div>
       <div class="ov fb" id="fb" role="status" aria-live="polite"></div>
       <div class="ov tray" id="tray"></div>
     </div>
@@ -245,7 +252,7 @@ sndLabel();
 const stage = $('#stage'), holder = $('#holder');
 function fit() {
   const stacked = window.matchMedia('(max-aspect-ratio: 5/4)').matches;
-  for (const id of ['cap', 'fb', 'tray']) { const el = $('#' + id); if (stacked) { if (el.parentElement !== holder) holder.appendChild(el); } else if (el.parentElement !== stage) stage.appendChild(el); }
+  for (const id of ['cap', 'fb', 'tray']) { const el = $('#' + id); if (stacked) { if (id === 'cap') { if (el.nextElementSibling !== stage) holder.insertBefore(el, stage); } else if (el.parentElement !== holder) holder.appendChild(el); } else if (el.parentElement !== stage) stage.appendChild(el); }
   holder.style.display = stacked ? 'block' : 'contents';
   stage.style.setProperty('--u', stage.clientWidth / 100 + 'px');
 }
@@ -262,7 +269,10 @@ setInterval(() => {
 
 // ---------------------------------------------------------------- the flow: title, stops, drives, finale, score card
 const cap = $('#cap'), tray = $('#tray'), fb = $('#fb');
-const setCap = (k, p) => { cap.hidden = false; $('#capK').textContent = k; $('#capP').textContent = p; };
+const setCap = (k, p, item) => {
+  cap.hidden = false; $('#capK').textContent = k; $('#capP').textContent = p;
+  const it = $('#capI'); it.hidden = !item; it.innerHTML = item ? `${item.swatch ? `<i style="background:${esc(item.swatch)}"></i>` : ''}<span>${esc(item.text)}</span>` : '';
+};
 const later = (s, fn) => setTimeout(fn, s * 1000);
 let busy = false;
 
@@ -308,10 +318,9 @@ function stopIntro(k) {
 function ask(x) {
   G.cur = x.id; dots();
   const q = x.q, g = x.g;
-  setCap(`${x.k + 1} · ${g.title} · Slide ${g.slide}`, q.prompt);
+  setCap(`${x.k + 1} · ${g.title} · Slide ${g.slide}`, q.prompt, q.item);   // the whole question sits in the upper left
   fb.className = 'ov fb'; busy = false;
   let html = '';
-  if (q.item) html += `<div class="item">${q.item.swatch ? `<i style="background:${q.item.swatch}"></i>` : ''}<span>${esc(q.item.text)}</span></div>`;
   if (q.kind === 'choose') html += q.options.map((o, i) => `<button class="opt${o.color ? ' sw' : ''}" data-v="${esc(o.id)}"${o.color ? ` style="background:${o.color}"` : ''}>${esc(o.label)}</button>`).join('');
   if (q.kind === 'type') html += `<input class="field" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(q.placeholder || 'Type here')}"><button class="opt go" id="sub">Light it up</button>`;
   if (q.kind === 'pick') html += q.options.map((o) => `<button class="opt" data-t="${esc(o.id)}" aria-pressed="false">${esc(o.label)}</button>`).join('') + `<span class="count" id="pc"></span><button class="opt go" id="sub" disabled>Check</button>`;
@@ -410,7 +419,7 @@ function showCard() {
     <p><b>${esc(store.name)}</b> · ${esc(when)} · Attempt ${store.attempt}</p></div>
     <p class="score">${c} of ${n} correct · ${Math.round(c / n * 100)}%</p></div>
     <p class="shot">${esc(CONFIG.turnIn || 'Take a screenshot here and attach it to your Schoology assignment.')}</p>
-    <div class="blocks">${blocks}</div>
+    <div class="blocks" style="columns:${games.length <= 6 ? Math.min(3, games.length) : 4} 250px">${blocks}</div>
     <div class="row" style="margin-top:12px"><button class="big alt sm" id="copy">Copy results as text</button><button class="big alt sm" id="again">Start over</button></div>
     <textarea id="out" readonly hidden aria-label="Results as text"></textarea>`;
   $('#card').hidden = false;

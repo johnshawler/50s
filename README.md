@@ -74,7 +74,7 @@ Separate from the five experiences above, `bell/` and `games/` hold **bell ringe
 a round town on a turntable where a toy car drives to one stop per slide, and the student answers 3 questions
 at each stop. Every question is marked correct or incorrect, and a score card can be copied as text.
 
-- `games/slide-NN.js`: one game per slide (slides 2 to 7 so far; slide 1 is the title slide)
+- `games/slide-NN.js`: one game per slide (slides 2 to 10, every slide of the deck but the title slide)
 - `bell/world.js`, `bell/player.html`: the shared diorama and the page around it
 - `bell/<slides>/index.html`: compiled bell ringers, live at `https://50s.johnshawler.com/bell/<slides>/`
   and at `https://johnshawler.com/50s/<slides>`
@@ -82,10 +82,10 @@ at each stop. Every question is marked correct or incorrect, and a score card ca
 To make the bell ringer for the slides covered yesterday:
 
 ```bash
-python3 tools/make_bell.py 1-7
+python3 tools/make_bell.py 1-10
 ```
 
-`bell/board.html?slides=2-7` renders a storyboard still of every stop. `BELLRINGER_BRIEF.md` explains the whole
+`bell/board.html?slides=2-10` renders a storyboard still of every stop. `BELLRINGER_BRIEF.md` explains the whole
 system, how to write a new slide's game, and how to start the same thing for another PowerPoint.
 
 ## Facts shown

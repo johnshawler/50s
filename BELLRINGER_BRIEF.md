@@ -26,7 +26,7 @@ Working example: <https://50s.johnshawler.com/bell/1-7/>. Its code lives in
 ```
 lib/stage.js, lib/sound.js   rendering and sound kits (never change them)
 bell/world.js                the shared diorama: round tile, ring road, toy car, signs, light, camera
-bell/player.html             the page: title, question tray, grading, sound, score card, saved progress
+bell/player.html             the page: title, question card, answer tray, grading, sound, score card, saved progress
 bell/deck.json               the deck's name, the game's title, the hub label, and which slides have no game and why
 bell/board.html              storyboard: one 16-sample still per game (?slides=2-7)
 games/slide-NN.js            ONE GAME PER SLIDE (the only files written per deck)
@@ -36,7 +36,8 @@ bell/<slides>/index.html     a compiled bell ringer, one self-contained page
 
 A bell ringer is a round tile on a turntable. The toy car drives the ring road and stops once per game, in slide
 order. Each stop is that slide's little scene: the student answers 3 questions there by tapping things in the
-picture or the buttons under it. The scene acts out each answer and always ends up showing the right one. The
+picture or the buttons under it. Every question is shown in full in the question card in the upper-left corner
+of the picture (see "Questions go in the upper-left corner" below). The scene acts out each answer and always ends up showing the right one. The
 stop's sign flips to the accent colour when its questions are done, and the car drives on. After the last stop
 the sun sets, the lamps come on and the score card opens.
 
@@ -151,7 +152,13 @@ the question.
   is not free.
 - Things that are tapped should be at least about 0.5 units wide, and given a generous `hitbox`.
 - Words in the scene are short labels on cards (`W.plaque`, at least 0.25 units tall). The questions live in the
-  tray, not in 3D.
+  question card, not in 3D.
+- **Questions go in the upper-left corner.** Put every question in the question card in the upper-left corner of
+  the picture, where it is easy to see: the stop's name, the `prompt`, and the thing the question is about (the
+  `item`: a song title, a clue, a place) all sit together there. Only the answer buttons, the typing box and the
+  Check / Play buttons go in the tray under the picture. On phones the question card sits above the picture.
+  `player.html` already does this for every question kind; do not move the questions anywhere else. Keep the
+  things students tap out of the upper-left corner of the stop's picture, so the card never covers them.
 
 ## The look (Tiny Diorama; already built into `world.js`)
 
