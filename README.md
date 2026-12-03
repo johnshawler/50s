@@ -77,7 +77,8 @@ at each stop. Every question is marked correct or incorrect, and a score card ca
 - `games/slide-NN.js`: one game per slide (slides 2 to 10, every slide of the deck but the title slide)
 - `bell/world.js`, `bell/player.html`: the shared diorama and the page around it
 - `bell/<slides>/index.html`: compiled bell ringers, live at `https://50s.johnshawler.com/bell/<slides>/`
-  and at `https://johnshawler.com/50s/<slides>`. Compiled so far: `1-7`, `1-10` (the whole deck) and `8-10`.
+  and at `https://johnshawler.com/50s/<slides>`. Compiled so far: `1-7`, `1-10` (the whole deck, called a "Practice test" on its page through `kinds` in
+  `bell/deck.json`) and `8-10`.
 
 To make the bell ringer for the slides covered yesterday:
 

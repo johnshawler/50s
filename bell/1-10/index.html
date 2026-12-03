@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bell ringer · Slides 1–10</title>
+<title>Practice test · Slides 1–10</title>
 <meta name="description" content="A graded Tiny Diorama game: one stop per slide, every question marked correct or incorrect.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,7 +123,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,
 <body>
 <div id="app">
   <header class="bar">
-    <h1>Pop Music of the 1950s<small>Bell ringer · Slides 1–10</small></h1>
+    <h1>Pop Music of the 1950s<small>Practice test · Slides 1–10</small></h1>
     <div class="dots" id="dots" aria-label="Questions"></div>
     <div class="r"><span class="pill" id="clock" hidden></span><button class="pill btn" id="snd" type="button" aria-pressed="true">🔊 Sound</button></div>
   </header>
@@ -2319,7 +2319,7 @@ BELL.game({
 import * as THREE from 'three';
 window.THREE = THREE;
 for (const f of window.__parts) f();
-const CONFIG = {"id": "1-10", "kind": "Bell ringer", "deck": "Pop Music of the 1950s", "name": "Spin the Fifties", "hub": ["SPIN THE", "FIFTIES", "45 RPM", "1950s"], "turnIn": "Take a screenshot here and attach it to your Schoology assignment.", "label": "Slides 1\u201310", "slides": [2, 3, 4, 5, 6, 7, 8, 9, 10]};
+const CONFIG = {"id": "1-10", "kind": "Practice test", "deck": "Pop Music of the 1950s", "name": "Spin the Fifties", "hub": ["SPIN THE", "FIFTIES", "45 RPM", "1950s"], "turnIn": "Take a screenshot here and attach it to your Schoology assignment.", "label": "Slides 1\u201310", "slides": [2, 3, 4, 5, 6, 7, 8, 9, 10]};
 
 // ---------------------------------------------------------------- the games and their questions
 const games = CONFIG.slides.map((n) => window.BELL.games[n]).filter(Boolean);

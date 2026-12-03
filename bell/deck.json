@@ -8,6 +8,9 @@
     "1950s"
   ],
   "turnIn": "Take a screenshot here and attach it to your Schoology assignment.",
+  "kinds": {
+    "1-10": "Practice test"
+  },
   "file": "Pop Music of the 1950s.pptx",
   "noGame": {
     "1": "title slide (hook and lesson goals)"
