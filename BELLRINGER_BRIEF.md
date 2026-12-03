@@ -174,7 +174,8 @@ paints, the same small motions (hops, wobbles, spins, puffs, lights coming on).
 
 - Every question is marked **correct** or **incorrect** on the first answer. No points, no stars, no retries.
 - The score card shows name, date, attempt number, "X of N correct" and the percent, every question with ✓ or ✗,
-  and what the student answered when it was wrong, laid out to fit on one screen. Its `turnIn` line (from
+  and what the student answered when it was wrong, laid out to fit on one screen (with more than 18 questions it
+  switches to a tighter layout so it still fits). Its `turnIn` line (from
   `deck.json`) tells students how to hand it in. For the 1950s deck: take a screenshot and attach it to the
   Schoology assignment. **Copy results as text** is there as a backup.
 - Progress saves in the browser (`localStorage`, one key per bell ringer). Reloading continues where the
