@@ -70,6 +70,8 @@ python3 tools/make_bell.py 8-10
    (four short words for the label of the giant record in the middle of town: top, bottom, left, right), and
    `turnIn` (the line on the score card telling students how to hand it in, for example "Take a screenshot here
    and attach it to your Schoology assignment."). The shared files contain no topic words.
+   Optionally, `kinds` renames one compiled set without changing its address, for example
+   `"kinds": {"1-10": "Practice test"}` makes `bell/1-10/` call itself a practice test instead of a bell ringer.
 
 ## Reading the deck
 
