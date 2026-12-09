@@ -1,0 +1,17 @@
+{
+  "deck": "Five Eras, Five Sounds",
+  "name": "Time Travel Town",
+  "hub": [
+    "FIVE ERAS",
+    "FIVE SOUNDS",
+    "1400",
+    "1920"
+  ],
+  "turnIn": "Take a screenshot here and attach it to your Schoology assignment.",
+  "file": "Five_Eras_Five_Sounds_v4.pptx",
+  "noGame": {
+    "12": "review slide (who lived when)",
+    "13": "review slide (era cheat sheet)",
+    "14": "pop quiz slide"
+  }
+}
