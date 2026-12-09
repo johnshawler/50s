@@ -88,6 +88,9 @@ python3 tools/make_bell.py 1-10
 
 The brass-instruments deck is kept in `brass/` (its own `deck.json` and `games/`); compile it with
 `python3 tools/make_bell.py 1-2 --deck brass` and storyboard it with `bell/board.html?deck=brass&slides=1-2`.
+Its bell ringers are live at `https://50s.johnshawler.com/brass/<slides>/` and at
+`https://johnshawler.com/brass/<slides>` (the `brass-bell-ringers` Worker in `tools/worker-brass/`).
+Compiled so far: `1-2`.
 
 `bell/board.html?slides=2-10` renders a storyboard still of every stop. `BELLRINGER_BRIEF.md` explains the whole
 system, how to write a new slide's game, and how to start the same thing for another PowerPoint.

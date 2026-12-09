@@ -1,0 +1,10 @@
+{
+  // The "brass-bell-ringers" Worker forwards johnshawler.com/brass/<slides> to 50s.johnshawler.com/brass/<slides>/.
+  // The route only covers /brass/*, so the rest of johnshawler.com is not touched. Deploy: npx wrangler deploy
+  "name": "brass-bell-ringers",
+  "main": "src/index.js",
+  "account_id": "2d73d5268dae20c95060c5c73f540af4",
+  "compatibility_date": "2026-11-18",
+  "workers_dev": false,
+  "routes": [{ "pattern": "johnshawler.com/brass/*", "zone_name": "johnshawler.com" }]
+}
