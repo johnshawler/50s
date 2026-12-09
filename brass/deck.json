@@ -1,0 +1,15 @@
+{
+  "deck": "Instruments of the Brass Family",
+  "name": "Buzz Town",
+  "hub": [
+    "BUZZ",
+    "TOWN",
+    "TOOT",
+    "TOOT"
+  ],
+  "turnIn": "Take a screenshot here and attach it to your Schoology assignment.",
+  "file": "Brass_Family_Instruments.pptx",
+  "noGame": {
+    "10": "quick check slide (partner review quiz)"
+  }
+}

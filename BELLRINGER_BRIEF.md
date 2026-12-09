@@ -70,6 +70,11 @@ python3 tools/make_bell.py 8-10
    (four short words for the label of the giant record in the middle of town: top, bottom, left, right), and
    `turnIn` (the line on the score card telling students how to hand it in, for example "Take a screenshot here
    and attach it to your Schoology assignment."). The shared files contain no topic words.
+
+A lighter option keeps a second deck in this repository, in its own folder (the brass deck lives in `brass/`):
+`brass/deck.json`, `brass/games/slide-NN.js`, compiled with `python3 tools/make_bell.py 1-2 --deck brass` into
+`brass/1-2/index.html` (and the list `brass/index.html`), storyboarded with `bell/board.html?deck=brass&slides=1-2`.
+Each deck folder keeps its own saved answers in the browser, so the two decks never mix.
    Optionally, `kinds` renames one compiled set without changing its address, for example
    `"kinds": {"1-10": "Practice test"}` makes `bell/1-10/` call itself a practice test instead of a bell ringer.
 

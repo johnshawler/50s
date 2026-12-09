@@ -21,7 +21,7 @@ h1,h2{font-family:"Fredoka",sans-serif;font-weight:600;margin:0}
 <body>
 <main>
   <h1>Bell ringer storyboard</h1>
-  <p>One still per slide game, rendered from the real scene code at 16 samples, with every question answered (so each stop shows its finished state), plus the overview and a drive. Use <code>?slides=2-7</code> to choose the games.</p>
+  <p>One still per slide game, rendered from the real scene code at 16 samples, with every question answered (so each stop shows its finished state), plus the overview and a drive. Use <code>?slides=2-7</code> to choose the games, and <code>&amp;deck=brass</code> for a deck kept in its own folder.</p>
   <p id="status">Rendering…</p>
   <div class="grid" id="grid"></div>
 </main>
@@ -32,14 +32,17 @@ window.THREE = THREE;
 const load = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('missing ' + src)); document.head.appendChild(s); });
 const status = document.getElementById('status');
 try {
-  const spec = new URLSearchParams(location.search).get('slides') || '2-7';
+  const Q = new URLSearchParams(location.search), spec = Q.get('slides') || '2-7';
+  const deck = /^[a-z0-9-]+$/.test(Q.get('deck') || '') ? Q.get('deck') : null;   // a deck in its own folder
+  const gameDir = deck ? `../${deck}/games/` : '../games/';
+  let hub; if (deck) { try { hub = (await (await fetch(`../${deck}/deck.json`)).json()).hub; } catch (e) { /* the default label */ } }
   const slides = []; for (const part of spec.split(',')) { const [a, b] = part.split('-').map(Number); for (let n = a; n <= (b || a); n++) slides.push(n); }
   await load('../lib/stage.js'); await load('world.js');
-  for (const n of slides) { try { await load(`../games/slide-${String(n).padStart(2, '0')}.js`); } catch (e) { /* slides without a game are skipped */ } }
+  for (const n of slides) { try { await load(`${gameDir}slide-${String(n).padStart(2, '0')}.js`); } catch (e) { /* slides without a game are skipped */ } }
   const games = slides.map((n) => window.BELL.games[n]).filter(Boolean);
   window.G = window.BELL.blankG();
   const canvas = document.createElement('canvas');
-  const S = await window.K.run(canvas, window.BELL.makeStyle(games), { samples: 16, width: 1600, height: 900 });
+  const S = await window.K.run(canvas, window.BELL.makeStyle(games, { hub }), { samples: 16, width: 1600, height: 900 });
   // a correct answer for every question kind, so each stop shows its finished picture
   const right = (q) => (q.kind === 'count' ? Array.from({ length: q.answer }, (_, i) => (i * 7) % q.total) : q.answer);
   const panels = [{ name: 'Overview (title screen)', set: () => {}, t: 6 }];
