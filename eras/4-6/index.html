@@ -1,0 +1,2320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bell ringer · Slides 4–6</title>
+<meta name="description" content="A graded Tiny Diorama game: one stop per slide, every question marked correct or incorrect.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#b4d2de;--card:#fbf6ec;--ink:#272b36;--soft:#5d6575;--slate:#44718a;--accent:#e9573f;--mustard:#f0b040;--good:#2f8a5f;--bad:#c0473b;--line:#e3dccd;--u:12px}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+.fd{font-family:"Fredoka",system-ui,sans-serif}
+#app{height:100%;display:flex;flex-direction:column;align-items:center}
+.bar{width:100%;display:flex;align-items:center;gap:10px 16px;padding:8px 14px;flex-wrap:wrap}
+.bar h1{margin:0;font:600 20px/1.1 "Fredoka",sans-serif}
+.bar h1 small{display:block;font:500 13px system-ui;color:var(--soft)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;flex:1;justify-content:center;min-width:120px}
+.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(39,43,54,.15)}
+.dots i.y{background:var(--good)} .dots i.n{background:var(--bad)} .dots i.c{box-shadow:0 0 0 2px var(--ink)}
+.bar .r{display:flex;gap:8px;align-items:center}
+.pill{background:var(--card);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.btn{border:0}
+#wrap{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center}
+#stage{position:relative;aspect-ratio:16/9;width:min(100%,calc((100dvh - 64px) * 16 / 9));border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(39,43,54,.18);background:#9fbccb}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#cv.hand{cursor:pointer}
+.ov{position:absolute;font-size:calc(var(--u) * 1.45)}
+/* every question sits in one card in the upper-left corner: its header, prompt, clue and answer buttons */
+.cap{left:2.2%;top:3.5%;max-width:46%;z-index:2;background:rgba(251,246,236,.96);border-radius:.8em;padding:.5em .8em .55em;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.cap .k{display:block;font:600 .78em/1.1 "Fredoka";color:var(--accent);letter-spacing:.03em;text-transform:uppercase;margin-bottom:.2em}
+.cap .p{font:500 1.15em/1.25 "Fredoka"}
+.cap .tray{position:static;font-size:1em;justify-content:flex-start;margin-top:.5em}
+.cap .tray:empty{display:none}
+.cap .item{flex:1 1 100%;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.cap .opt:not(.go):not(.sw):not([aria-pressed="true"]),.cap .count,.cap .pad:not([aria-pressed="true"]){background:#fff;box-shadow:0 2px 0 var(--line),inset 0 0 0 2px var(--line)}
+.cap .opt[aria-pressed="true"]{background:var(--ink);color:#fff}
+.fb{right:2.2%;top:3.5%;max-width:34%;border-radius:.8em;padding:.45em .8em;font:500 1em/1.25 "Fredoka";color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
+.fb b{display:block;font-size:1.15em}
+.fb.y{background:var(--good)} .fb.n{background:var(--bad)}
+.fb.show{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(-10px) scale(.92);opacity:0}}
+.tray{left:2%;right:2%;bottom:3%;display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;align-items:center}
+.item{background:var(--card);border-radius:.7em;padding:.45em .8em;font:600 1.05em/1.2 "Fredoka";box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;gap:.5em;max-width:100%}
+.item i{width:1.1em;height:1.1em;border-radius:50%;flex:none;box-shadow:0 0 0 .22em #1d1f26}
+.opt{border:0;background:var(--card);border-radius:.7em;padding:.45em .85em;font:500 .98em/1.2 "Fredoka";box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .08s}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt[aria-pressed="true"]{background:var(--ink);color:#fff}
+.opt.go{background:var(--accent);color:#fff;font-weight:600}
+.opt:disabled{opacity:.55}
+.opt.sw{color:var(--ink)}
+.field{border:0;border-radius:.7em;padding:.45em .8em;font:500 1.05em "Fredoka";width:12em;box-shadow:inset 0 0 0 2px var(--slate)}
+.note{background:rgba(251,246,236,.92);border-radius:.6em;padding:.3em .7em;font-size:.82em;color:var(--soft)}
+.count{background:var(--card);border-radius:.7em;padding:.4em .8em;font:600 1em "Fredoka"}
+.count span{color:var(--accent)}
+.pad{width:2.6em;height:2.6em;border-radius:50%;border:0;background:var(--card);font:600 1.3em "Fredoka";box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.pad[aria-pressed="true"]{background:var(--accent);color:#fff}
+.pad.hit{transform:scale(1.15);box-shadow:0 0 0 .3em var(--mustard)}
+.screen{position:absolute;inset:0;display:grid;place-items:center;background:rgba(39,43,54,.25);padding:3%}
+.screen[hidden]{display:none}
+.sheet{background:var(--card);border-radius:18px;padding:22px 24px;max-width:640px;width:100%;max-height:100%;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.sheet h2{margin:0 0 4px;font:600 clamp(26px,4vw,40px)/1.05 "Fredoka"}
+.sheet h2 span{color:var(--accent)}
+.sheet p{margin:6px 0}
+.sheet .soft{color:var(--soft)}
+.sheet label{display:block;font-weight:700;margin:14px 0 6px}
+.sheet .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sheet input{border:0;border-radius:12px;padding:11px 14px;font:500 20px "Fredoka";flex:1 1 220px;min-width:0;max-width:360px;box-shadow:inset 0 0 0 2px var(--slate);background:#fff}
+.big{border:0;border-radius:12px;padding:12px 20px;font:600 18px "Fredoka";background:var(--accent);color:#fff;box-shadow:0 4px 0 #b8402c}
+.big.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #cfc6b4}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #b8402c}
+.err{color:var(--bad);min-height:1.3em;font-size:14px;margin:6px 0 0}
+.score{font:600 30px "Fredoka";color:var(--slate);margin:6px 0 2px}
+.list{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
+.list h3{font:600 15px "Fredoka";margin:12px 0 4px;color:var(--slate)}
+.list li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.list .m{flex:none;width:1.4em;font-weight:800;text-align:center}
+.list .y .m{color:var(--good)} .list .n .m{color:var(--bad)}
+.list small{display:block;color:var(--soft)}
+.sheet.wide{max-width:1120px;padding:16px 20px}
+/* long bell ringers (more than 18 questions): a tighter card so it still fits one screen */
+.sheet.wide.dense{padding:12px 18px}
+.dense .cardhead h2{font-size:30px}
+.dense .score{font-size:24px;margin:2px 0}
+.dense .shot{font-size:16px;padding:6px 12px;margin:6px 0 2px}
+.dense .blk h3{font-size:14px;margin:5px 0 1px}
+.dense .blk li{font-size:12.5px;line-height:1.22;padding:2px 0}
+.dense .row{margin-top:6px!important}
+.cardhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 24px}
+.cardhead p{margin:2px 0}
+.shot{background:var(--mustard);border-radius:10px;padding:8px 14px;font:600 18px/1.25 "Fredoka";margin:10px 0 6px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px 18px}
+.blk h3{font:600 15px "Fredoka";margin:8px 0 2px;color:var(--slate)}
+.blk ul{list-style:none;margin:0;padding:0}
+.blk li{display:flex;gap:6px;padding:3px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.3}
+.blk .m{flex:none;width:1.2em;font-weight:800;text-align:center}
+.blk .y .m{color:var(--good)} .blk .n .m{color:var(--bad)}
+.blk small{display:block;color:var(--bad)}
+.big.sm{font-size:15px;padding:8px 14px}
+textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid var(--line);padding:8px}
+/* phones in portrait: the picture on top, the tray below it */
+@media (max-aspect-ratio: 5/4){
+  body{overflow:auto}
+  #wrap{flex-direction:column;align-items:center;justify-content:flex-start}
+  #stage{width:100%;border-radius:0;overflow:visible}
+  .ov{font-size:15px}
+  .cap{position:relative;left:auto;top:auto;max-width:none;margin:8px;box-shadow:none}
+  .fb{position:fixed;top:8px;left:8px;right:8px;max-width:none;z-index:6}
+  .tray{position:relative;left:auto;right:auto;bottom:auto;margin:6px 8px 20px}
+  #holder{width:100%}
+  .screen{position:fixed;z-index:5;background:rgba(39,43,54,.45)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <h1>Five Eras, Five Sounds<small>Bell ringer · Slides 4–6</small></h1>
+    <div class="dots" id="dots" aria-label="Questions"></div>
+    <div class="r"><span class="pill" id="clock" hidden></span><button class="pill btn" id="snd" type="button" aria-pressed="true">🔊 Sound</button></div>
+  </header>
+  <div id="wrap">
+    <div id="holder" style="display:contents">
+      <div id="stage">
+        <canvas id="cv" aria-label="A little 3D town on a turntable. You can tap things in it, or use the buttons."></canvas>
+        <div class="screen" id="title"><div class="sheet" id="titleSheet"></div></div>
+        <div class="screen" id="card" hidden><div class="sheet" id="cardSheet"></div></div>
+      </div>
+      <div class="ov cap" id="cap" hidden><span class="k" id="capK"></span><span class="p" id="capP"></span></div>
+      <div class="ov fb" id="fb" role="status" aria-live="polite"></div>
+      <div class="ov tray" id="tray"></div>
+    </div>
+  </div>
+</div>
+<noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
+<script>(window.__parts = window.__parts || []).push(function () {
+// STAGE: a small film-style rendering kit for three.js motion graphics. Classic script; needs a global THREE (core only,
+// no addons). It gives every style the same pipeline:
+//   - one clock: stage.seek(t) builds the whole frame for time t, so frames can be rendered alone and in any order
+//   - accumulation rendering: each frame is the average of N sub-renders, which gives real motion blur, anti-aliasing,
+//     true depth of field (the camera moves across a lens aperture) and soft area-light shadows (lights move across
+//     their own surface), all without post-process tricks
+//   - HDR bloom, tone mapping, vignette, grain, chromatic aberration and a crisp 2D overlay for captions
+//   - code-built lighting environments (no HDRI files), a real mirror floor, canvas textures, text planes, easing,
+//     seeded random and noise
+// Globals: K (helpers) and registerStyle(). A style is { id, name, ..., render: {...}, build(S) -> { update(t), overlay? } }.
+(function (root) {
+  const THREE = root.THREE;
+  const K = {};
+  const STYLES = [];
+  root.STYLES = STYLES;
+  root.registerStyle = (s) => { STYLES.push(s); return s; };
+
+  // ---------------------------------------------------------------- maths
+  K.clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  K.lerp = (a, b, t) => a + (b - a) * t;
+  K.map = (x, a, b, c, d) => c + (d - c) * K.clamp((x - a) / (b - a));
+  K.smooth = (a, b, x) => { const t = K.clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  // progress of time t through the window [a, b], 0..1, optionally eased: K.seg(t, 1, 2.5, K.ease.out)
+  K.seg = (t, a, b, ease) => { const u = K.clamp((t - a) / (b - a)); return ease ? ease(u) : u; };
+  K.ease = {
+    linear: (t) => t,
+    in: (t) => t * t * t,
+    out: (t) => 1 - Math.pow(1 - t, 3),
+    inOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    outQuint: (t) => 1 - Math.pow(1 - t, 5),
+    inOutQuint: (t) => (t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2),
+    outExpo: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+    inExpo: (t) => (t <= 0 ? 0 : Math.pow(2, 10 * t - 10)),
+    outBack: (t, s = 1.70158) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2),
+    inBack: (t, s = 1.70158) => (s + 1) * t * t * t - s * t * t,
+    outElastic: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI) / 3) + 1),
+    outBounce: (t) => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; },
+  };
+  // damped spring from 0 to 1 starting at time 0 (t in seconds). freq in Hz, damp 0..1 (1 = no overshoot)
+  K.spring = (t, freq = 2.2, damp = 0.45) => {
+    if (t <= 0) return 0;
+    const w = 2 * Math.PI * freq;
+    if (damp >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+    const wd = w * Math.sqrt(1 - damp * damp);
+    return 1 - Math.exp(-damp * w * t) * (Math.cos(wd * t) + (damp * w / wd) * Math.sin(wd * t));
+  };
+  // keyframe track: K.track([[0, [0,2,8]], [3, [2,2,6], 'inOut'], [6, 5, K.ease.out]]) -> f(t). Values are numbers or
+  // arrays; the ease on a key shapes the move INTO that key.
+  K.track = (keys) => (t) => {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let i = 1; i < keys.length; i++) {
+      if (t <= keys[i][0]) {
+        const [t0, v0] = keys[i - 1], [t1, v1, e] = keys[i];
+        const fn = typeof e === 'function' ? e : K.ease[e || 'inOut'];
+        const u = fn((t - t0) / (t1 - t0));
+        return Array.isArray(v0) ? v0.map((a, k) => a + (v1[k] - a) * u) : v0 + (v1 - v0) * u;
+      }
+    }
+    return keys[keys.length - 1][1];
+  };
+
+  // like K.track, but the value flows smoothly THROUGH the middle keys without stopping at them (it only eases in at
+  // the first key and out at the last). Use it for camera moves that should feel like one continuous shot.
+  K.path = (keys) => {
+    const n = keys.length, arr = Array.isArray(keys[0][1]), val = (i) => (arr ? keys[i][1] : [keys[i][1]]), dim = val(0).length;
+    const m = keys.map((_, i) => (i === 0 || i === n - 1 ? new Array(dim).fill(0) : val(i).map((_, k) => (val(i + 1)[k] - val(i - 1)[k]) / (keys[i + 1][0] - keys[i - 1][0]))));
+    return (t) => {
+      if (t <= keys[0][0]) return keys[0][1];
+      if (t >= keys[n - 1][0]) return keys[n - 1][1];
+      let i = 1; while (keys[i][0] < t) i++;
+      const t0 = keys[i - 1][0], h = keys[i][0] - t0, u = (t - t0) / h, u2 = u * u, u3 = u2 * u;
+      const a = val(i - 1), b = val(i), out = a.map((_, k) => (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * h * m[i - 1][k] + (-2 * u3 + 3 * u2) * b[k] + (u3 - u2) * h * m[i][k]);
+      return arr ? out : out[0];
+    };
+  };
+
+  // ---------------------------------------------------------------- seeded random and noise
+  K.rng = (seed) => {
+    let a = (typeof seed === 'string' ? [...seed].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) : seed * 2654435761) >>> 0;
+    const r = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    r.range = (lo, hi) => lo + (hi - lo) * r();
+    r.int = (lo, hi) => Math.floor(lo + (hi - lo + 1) * r());
+    r.pick = (arr) => arr[Math.floor(r() * arr.length)];
+    r.chance = (p) => r() < p;
+    r.gauss = () => { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    r.sign = () => (r() < 0.5 ? -1 : 1);
+    return r;
+  };
+  // a stable 0..1 hash of up to three numbers (handy for per-instance variation without storing arrays)
+  K.hash = (x, y = 0, z = 0) => { let h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453123; return h - Math.floor(h); };
+  K.noise = (seed = 1) => {
+    const r = K.rng(seed), p = new Uint8Array(512), perm = Array.from({ length: 256 }, (_, i) => i);
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    for (let i = 0; i < 512; i++) p[i] = perm[i & 255];
+    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    const grad = (h, x, y, z) => { const u = (h & 15) < 8 ? x : y, v = (h & 15) < 4 ? y : (h & 15) === 12 || (h & 15) === 14 ? x : z; return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); };
+    const n3 = (x, y, z) => {
+      const X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255;
+      x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z);
+      const u = fade(x), v = fade(y), w = fade(z), A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z;
+      const L = K.lerp;
+      return L(L(L(grad(p[AA], x, y, z), grad(p[BA], x - 1, y, z), u), L(grad(p[AB], x, y - 1, z), grad(p[BB], x - 1, y - 1, z), u), v),
+        L(L(grad(p[AA + 1], x, y, z - 1), grad(p[BA + 1], x - 1, y, z - 1), u), L(grad(p[AB + 1], x, y - 1, z - 1), grad(p[BB + 1], x - 1, y - 1, z - 1), u), v), w);
+    };
+    const fbm = (x, y, z = 0, oct = 4) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < oct; i++) { s += a * n3(x * f, y * f, z * f); a *= 0.5; f *= 2; } return s; };
+    return { n3, n2: (x, y) => n3(x, y, 0), fbm };
+  };
+  const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+  K.halton = halton;
+
+  // ---------------------------------------------------------------- textures, text, geometry
+  // K.canvasTex(1024, 512, (ctx, w, h) => {...}) -> THREE.CanvasTexture (sRGB, mipmapped). Redraw with tex.redraw(fn).
+  K.canvasTex = (w, h, draw, opts = {}) => {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    if (draw) draw(ctx, w, h);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = opts.data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+    tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+    if (opts.repeat) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(opts.repeat[0], opts.repeat[1]); }
+    tex.redraw = (fn) => { ctx.clearRect(0, 0, w, h); fn(ctx, w, h); tex.needsUpdate = true; };
+    tex.canvas2d = cv; tex.ctx = ctx;
+    return tex;
+  };
+  // A flat piece of text living in the 3D world. K.textPlane('Hello', { font: '800 160px "Inter"', color: '#fff',
+  // height: 0.5 }) -> Mesh whose world height is `height` units per line. opts: align, lineHeight, glow (emissive
+  // multiplier for bloom), lit (use a lit material so it takes shadows), maxWidthPx, letterSpacing (px), pad (px).
+  K.textPlane = (text, o = {}) => {
+    const font = o.font || '700 160px "Inter"', px = +(/(\d+(?:\.\d+)?)px/.exec(font) || [0, 160])[1];
+    const lines = String(text).split('\n'), lh = (o.lineHeight || 1.12) * px, pad = o.pad == null ? Math.ceil(px * 0.25) : o.pad;
+    const m = document.createElement('canvas').getContext('2d'); m.font = font;
+    if (o.letterSpacing) m.letterSpacing = o.letterSpacing + 'px';
+    const wpx = Math.ceil(Math.max(...lines.map((l) => m.measureText(l).width))) + pad * 2, hpx = Math.ceil(lh * lines.length) + pad * 2;
+    const tex = K.canvasTex(wpx, hpx, (ctx) => {
+      ctx.font = font; if (o.letterSpacing) ctx.letterSpacing = o.letterSpacing + 'px';
+      ctx.textBaseline = 'middle'; ctx.textAlign = o.align || 'center'; ctx.fillStyle = o.color || '#ffffff';
+      const x = o.align === 'left' ? pad : o.align === 'right' ? wpx - pad : wpx / 2;
+      lines.forEach((l, i) => ctx.fillText(l, x, pad + lh * (i + 0.5)));
+    });
+    const unit = (o.height || 1) / px, hWorld = hpx * unit, wWorld = wpx * unit; // `height` = world size of the font's px size
+    const mat = o.lit
+      ? new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.02, roughness: o.roughness == null ? 0.8 : o.roughness, metalness: 0 })
+      : new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+    if (o.glow && !o.lit) mat.color.setScalar(o.glow);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(wWorld, hWorld), mat);
+    mesh.userData.size = [wWorld, hWorld]; mesh.userData.tex = tex;
+    return mesh;
+  };
+  // Box with rounded edges, centred on the origin. r = edge radius, seg = roundness.
+  K.roundedBox = (w, h, d, r = 0.05, seg = 6) => {
+    r = Math.max(1e-4, Math.min(r, w / 2, h / 2, d / 2));
+    const N = 2 * seg + 1, g = new THREE.BoxGeometry(2, 2, 2, N, N, N), p = g.attributes.position, nrm = g.attributes.normal;
+    const half = [w / 2 - r, h / 2 - r, d / 2 - r], v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      const c = [p.getX(i), p.getY(i), p.getZ(i)], inner = [0, 0, 0], a = [0, 0, 0];
+      for (let k = 0; k < 3; k++) {
+        const idx = Math.round((c[k] + 1) * N / 2), side = idx <= seg ? -1 : 1;
+        a[k] = idx <= seg ? -(1 - idx / seg) : (idx - seg - 1) / seg; inner[k] = side * half[k];
+      }
+      v.set(Math.tan(a[0] * Math.PI / 4), Math.tan(a[1] * Math.PI / 4), Math.tan(a[2] * Math.PI / 4)).normalize();
+      p.setXYZ(i, inner[0] + v.x * r, inner[1] + v.y * r, inner[2] + v.z * r); nrm.setXYZ(i, v.x, v.y, v.z);
+    }
+    // UVs: each of the six sides is mapped flat, 0..1 across the whole side, so textures are not stretched at the corners
+    const uv = g.attributes.uv, per = (N + 1) * (N + 1), sz = [w, h, d];
+    const ax = [[2, 1, -1], [2, 1, 1], [0, 2, 1, -1], [0, 2, 1, 1], [0, 1, 1], [0, 1, -1]];   // [u axis, v axis, u sign, v sign] for +x -x +y -y +z -z
+    for (let i = 0; i < p.count; i++) {
+      const f = ax[Math.min(5, Math.floor(i / per))], c = [p.getX(i), p.getY(i), p.getZ(i)];
+      uv.setXY(i, f[2] * c[f[0]] / sz[f[0]] + 0.5, (f[3] || 1) * c[f[1]] / sz[f[1]] + 0.5);
+    }
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    return g;
+  };
+  // Flat rounded rectangle (a card, a screen, a tile), in the XY plane facing +Z, with UVs 0..1 across it.
+  K.roundedRect = (w, h, r = 0.05, seg = 8) => {
+    const s = new THREE.Shape(), x = w / 2, y = h / 2; r = Math.min(r, x, y);
+    s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2);
+    s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5);
+    const g = new THREE.ShapeGeometry(s, seg), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+    return g;
+  };
+  // Tube along a list of [x,y,z] points (smooth Catmull-Rom). closed loops allowed.
+  K.tube = (pts, radius = 0.05, o = {}) => {
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2] || 0)), !!o.closed, 'centripetal');
+    const g = new THREE.TubeGeometry(curve, o.segments || Math.max(8, pts.length * 3), radius, o.radial || 12, !!o.closed);
+    g.userData.curve = curve;
+    return g;
+  };
+  // Set instance i of an InstancedMesh: K.place(mesh, i, [x,y,z], [rx,ry,rz], scale | [sx,sy,sz]). Call
+  // mesh.instanceMatrix.needsUpdate = true once after a batch.
+  const _o = new THREE.Object3D();
+  K.place = (mesh, i, p, r, s) => {
+    _o.position.set(p[0], p[1], p[2]); if (r) _o.rotation.set(r[0], r[1], r[2]); else _o.rotation.set(0, 0, 0);
+    if (s == null) _o.scale.set(1, 1, 1); else if (typeof s === 'number') _o.scale.set(s, s, s); else _o.scale.set(s[0], s[1], s[2]);
+    _o.updateMatrix(); mesh.setMatrixAt(i, _o.matrix);
+  };
+  // Camera: position, look-at target, optional fov and roll. K.focus sets the lens: focus distance (or a point to
+  // focus on) and aperture radius in world units (0 = everything sharp).
+  const _v = new THREE.Vector3();
+  K.look = (cam, pos, target, fov, roll) => {
+    cam.position.set(pos[0], pos[1], pos[2]); cam.up.set(0, 1, 0); cam.lookAt(target[0], target[1], target[2]);
+    if (roll) cam.rotateZ(roll);
+    if (fov && fov !== cam.fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+  };
+  K.focus = (cam, at, aperture) => {
+    cam.userData.focus = typeof at === 'number' ? at : _v.set(at[0], at[1], at[2]).distanceTo(cam.position);
+    if (aperture != null) cam.userData.aperture = aperture;
+  };
+
+  // ---------------------------------------------------------------- lighting
+  // Code-built lighting environment for reflections and soft fill (replaces an HDRI). K.env(S, { top, horizon,
+  // bottom: sky gradient colours; panels: [{ pos:[x,y,z], size:[w,h], color, power }] bright rectangles that face the
+  // origin (softboxes, windows, a sun); intensity; background: true to also show it behind the scene; blur }).
+  // Metal and glass can only shine if the environment has something bright in it.
+  K.env = (S, o = {}) => {
+    const es = new THREE.Scene();
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 24), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false,
+      uniforms: { top: { value: new THREE.Color(o.top || '#0b0d12') }, hor: { value: new THREE.Color(o.horizon || o.top || '#14171f') }, bot: { value: new THREE.Color(o.bottom || o.horizon || '#050506') }, gain: { value: o.skyPower == null ? 1 : o.skyPower } },
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'varying vec3 vD; uniform vec3 top, hor, bot; uniform float gain; void main(){ float y = normalize(vD).y; vec3 c = y > 0.0 ? mix(hor, top, pow(y, 0.6)) : mix(hor, bot, pow(-y, 0.5)); gl_FragColor = vec4(c * gain, 1.0); }',
+    }));
+    es.add(sky);
+    for (const p of o.panels || []) {
+      const c = new THREE.Color(p.color || '#ffffff').multiplyScalar(p.power == null ? 5 : p.power);
+      const m = new THREE.Mesh(p.round ? new THREE.CircleGeometry((p.size ? p.size[0] : 4) / 2, 40) : new THREE.PlaneGeometry(p.size ? p.size[0] : 4, p.size ? p.size[1] : 4), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+      m.position.set(p.pos[0], p.pos[1], p.pos[2]); m.lookAt(0, p.aimY || 0, 0); es.add(m);
+    }
+    const pm = new THREE.PMREMGenerator(S.renderer);
+    const rt = pm.fromScene(es, o.blur == null ? 0.02 : o.blur, 0.1, 200);
+    pm.dispose();
+    S.scene.environment = rt.texture;
+    S.scene.environmentIntensity = o.intensity == null ? 1 : o.intensity;
+    if (o.background) { S.scene.background = rt.texture; S.scene.backgroundBlurriness = o.backgroundBlur == null ? 0.5 : o.backgroundBlur; S.scene.backgroundIntensity = o.backgroundIntensity == null ? 1 : o.backgroundIntensity; }
+    return rt.texture;
+  };
+  // A shadow-casting spot light with a real size: `soft` is the radius of the light's surface in world units, which
+  // gives true soft-edged shadows (bigger = softer). o: pos, target, color, power, angle, penumbra, soft, mapSize, near, far.
+  K.spot = (S, o = {}) => {
+    const l = new THREE.SpotLight(o.color || '#ffffff', o.power == null ? 80 : o.power, o.distance || 0, o.angle == null ? 0.5 : o.angle, o.penumbra == null ? 0.6 : o.penumbra, o.decay == null ? 2 : o.decay);
+    l.position.set(...(o.pos || [3, 6, 4])); l.target.position.set(...(o.target || [0, 0, 0]));
+    l.castShadow = o.shadow !== false; l.shadow.mapSize.setScalar(o.mapSize || 2048); l.shadow.bias = o.bias == null ? -0.0004 : o.bias; l.shadow.normalBias = o.normalBias == null ? 0.02 : o.normalBias;
+    l.shadow.camera.near = o.near || 0.5; l.shadow.camera.far = o.far || 60;
+    S.scene.add(l, l.target);
+    if (o.soft) S.softLights.push({ light: l, radius: o.soft });
+    return l;
+  };
+  // A sun: parallel light with shadows. `size` is the half-width of the area that gets shadows, `soft` the blur of
+  // shadow edges in world units at the light (0.3-1.5 looks natural). o: pos, target, color, power, size, soft, mapSize.
+  K.sun = (S, o = {}) => {
+    const l = new THREE.DirectionalLight(o.color || '#ffffff', o.power == null ? 3 : o.power);
+    l.position.set(...(o.pos || [6, 10, 5])); l.target.position.set(...(o.target || [0, 0, 0]));
+    const s = o.size || 8, c = l.shadow.camera;
+    l.castShadow = o.shadow !== false; c.left = -s; c.right = s; c.top = s; c.bottom = -s; c.near = 0.5; c.far = o.far || 80;
+    l.shadow.mapSize.setScalar(o.mapSize || 2048); l.shadow.bias = o.bias == null ? -0.0004 : o.bias; l.shadow.normalBias = o.normalBias == null ? 0.02 : o.normalBias;
+    S.scene.add(l, l.target);
+    if (o.soft) S.softLights.push({ light: l, radius: o.soft });
+    return l;
+  };
+  // Sky light with real occlusion: light arrives from the whole dome and is blocked by objects, so creases, contact
+  // points and the ground under things darken softly (ambient occlusion, but physically made). o: color, power,
+  // size (half-width covered), center, mapSize, spread (1 = full dome, lower = more from above).
+  K.skyLight = (S, o = {}) => {
+    const l = new THREE.DirectionalLight(o.color || '#ffffff', o.power == null ? 1.5 : o.power);
+    const s = o.size || 8, c = l.shadow.camera;
+    l.castShadow = true; c.left = -s; c.right = s; c.top = s; c.bottom = -s; c.near = 0.5; c.far = (o.dist || 30) * 2;
+    l.shadow.mapSize.setScalar(o.mapSize || 1024); l.shadow.bias = o.bias == null ? -0.0006 : o.bias; l.shadow.normalBias = o.normalBias == null ? 0.03 : o.normalBias;
+    l.target.position.set(...(o.center || [0, 0, 0]));
+    S.scene.add(l, l.target);
+    S.skyLights.push({ light: l, dist: o.dist || 30, spread: o.spread == null ? 1 : o.spread });
+    return l;
+  };
+  // A real mirror floor at height y: reflects the scene, and still takes light and shadows like a normal material.
+  // o: y, size, color, roughness (0 = perfect mirror, 0.3 = soft blurred reflection), strength (0..1), metalness,
+  // fresnel (true = reflects more at grazing angles, like polished stone or wet ground), map/normalMap etc via `material`.
+  K.mirrorFloor = (S, o = {}) => {
+    const y = o.y || 0, W = S.W, H = S.H, scale = o.resolution || 1;
+    const rt = new THREE.WebGLRenderTarget(Math.round(W * scale), Math.round(H * scale), { type: THREE.HalfFloatType, samples: S.msaa, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    const mat = new THREE.MeshStandardMaterial(Object.assign({ color: o.color || '#111114', roughness: o.surfaceRoughness == null ? 0.35 : o.surfaceRoughness, metalness: o.metalness || 0 }, o.material || {}));
+    const u = { tMirror: { value: rt.texture }, uMirrorMatrix: { value: new THREE.Matrix4() }, uMirrorStrength: { value: o.strength == null ? 0.6 : o.strength }, uMirrorFresnel: { value: o.fresnel === false ? 0 : 1 }, uMirrorFade: { value: o.fade || 0 }, uMirrorBlur: { value: (o.roughness || 0) * 7 } };
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uMirrorMatrix; varying vec4 vMirrorCoord; varying vec3 vMirrorWorld;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 mw = modelMatrix * vec4(transformed, 1.0); vMirrorWorld = mw.xyz; vMirrorCoord = uMirrorMatrix * mw;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tMirror; uniform float uMirrorStrength, uMirrorFresnel, uMirrorFade, uMirrorBlur; varying vec4 vMirrorCoord; varying vec3 vMirrorWorld;')
+        .replace('#include <opaque_fragment>', `vec3 mRefl = min(texture2DProj(tMirror, vMirrorCoord, uMirrorBlur).rgb, vec3(12.0));
+          float mF = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 5.0);
+          float mK = uMirrorStrength * mix(1.0, 0.06 + 0.94 * mF, uMirrorFresnel);
+          if (uMirrorFade > 0.0) mK *= exp(-length(vMirrorWorld.xz) / uMirrorFade);
+          outgoingLight += mRefl * mK;
+          #include <opaque_fragment>`);
+    };
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(o.size || 80, o.size || 80), mat);
+    mesh.rotation.x = -Math.PI / 2; mesh.position.y = y; mesh.receiveShadow = true;
+    S.scene.add(mesh);
+    S.mirrors.push({ mesh, rt, u, y, rough: o.roughness || 0, cam: new THREE.PerspectiveCamera() });
+    return mesh;
+  };
+
+  // ---------------------------------------------------------------- the stage
+  const QUAD_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const TONE = `
+    vec3 tmFilmic(vec3 c){ // ACES fitted (Stephen Hill)
+      mat3 a = mat3(0.59719,0.07600,0.02840, 0.35458,0.90834,0.13383, 0.04823,0.01566,0.83777);
+      mat3 b = mat3(1.60475,-0.10208,-0.00327, -0.53108,1.10813,-0.07276, -0.07367,-0.00605,1.07602);
+      c = a * (c / 0.6); vec3 x = c * (c + 0.0245786) - 0.000090537; vec3 y = c * (0.983729 * c + 0.4329510) + 0.238081;
+      return clamp(b * (x / y), 0.0, 1.0);
+    }
+    vec3 tmNeutral(vec3 c){ // Khronos PBR neutral: keeps colours true, only compresses highlights
+      float x = min(c.r, min(c.g, c.b)); float off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
+      float peak = max(c.r, max(c.g, c.b)); if (peak < 0.76) return c;
+      float d = 1.0 - 0.76; float np = 1.0 - d * d / (peak + d - 0.76); c *= np / peak;
+      float g = 1.0 - 1.0 / (0.15 * (peak - np) + 1.0); return mix(c, vec3(np), g);
+    }
+    vec3 tmAgx(vec3 c){ // AgX (minimal, Benjamin Wrensch): soft, filmic, desaturates bright colours gracefully
+      mat3 m = mat3(0.842479062253094,0.0423282422610123,0.0423756549057051, 0.0784335999999992,0.878468636469772,0.0784336, 0.0792237451477643,0.0791661274605434,0.879142973793104);
+      mat3 mi = mat3(1.19687900512017,-0.0528968517574562,-0.0529716355144438, -0.0980208811401368,1.15190312990417,-0.0980434501171241, -0.0990297440797205,-0.0989611768448433,1.15107367264116);
+      c = m * c; c = clamp((log2(max(c, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
+      vec3 x2 = c * c, x4 = x2 * x2;
+      c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + 0.4298 * x2 + 0.1191 * c - 0.00232;
+      c = mi * c; return pow(max(c, 0.0), vec3(2.2));
+    }`;
+
+  function pass(frag, uniforms) {
+    return new THREE.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: 'precision highp float; varying vec2 vUv;\n' + frag, uniforms, depthTest: false, depthWrite: false });
+  }
+
+  // createStage(canvas, style, { samples }) -> S. S.seek(t) renders one finished frame.
+  K.createStage = (canvas, style, opts = {}) => {
+    const R = Object.assign({ samples: 32, preview: 3, shutter: 0.5, fps: 30, exposure: 1, tone: 'filmic', bloom: 0.25, bloomThreshold: 1.0, bloomRadius: 1, vignette: 0.25, grain: 0.03, ca: 0, saturation: 1, contrast: 1, lift: 0, fov: 35, near: 0.1, far: 200, background: '#000000', shadows: true }, style.render || {});
+    const W = opts.width || 1920, H = opts.height || 1080;
+    const N = Math.max(1, opts.samples || R.samples);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.shadowMap.enabled = !!R.shadows; renderer.shadowMap.type = R.shadowType === 'vsm' ? THREE.VSMShadowMap : THREE.PCFShadowMap;
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(R.background);
+    const camera = new THREE.PerspectiveCamera(R.fov, W / H, R.near, R.far);
+    camera.position.set(0, 1.5, 8); camera.userData.aperture = 0; camera.userData.focus = 8;
+    const msaa = N >= 8 ? 0 : 4;
+    const S = { THREE, K, renderer, scene, camera, W, H, style, R, samples: N, msaa, softLights: [], skyLights: [], mirrors: [], duration: style.duration || 6 };
+
+    const HF = { type: THREE.HalfFloatType, depthBuffer: false };
+    const sceneRT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: msaa });
+    const accRT = new THREE.WebGLRenderTarget(W, H, HF);
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+    const qScene = new THREE.Scene(); qScene.add(quad);
+    const qCam = new THREE.Camera();
+    const draw = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(qScene, qCam); };
+
+    const mAcc = pass('uniform sampler2D tex; uniform float w; void main(){ gl_FragColor = vec4(min(texture2D(tex, vUv).rgb, vec3(64.0)) * w, w); }', { tex: { value: sceneRT.texture }, w: { value: 1 } });
+    mAcc.blending = THREE.CustomBlending; mAcc.blendEquation = THREE.AddEquation; mAcc.blendSrc = THREE.OneFactor; mAcc.blendDst = THREE.OneFactor; mAcc.transparent = true;
+
+    // bloom: threshold, then a chain of down-samples and smooth up-samples (wide, soft, no blockiness)
+    const LV = 7, bl = [];
+    for (let i = 0, w = W >> 1, h = H >> 1; i < LV && w > 4 && h > 4; i++, w >>= 1, h >>= 1) bl.push({ d: new THREE.WebGLRenderTarget(w, h, HF), u: new THREE.WebGLRenderTarget(w, h, HF), w, h });
+    const mPre = pass('uniform sampler2D tex; uniform float thr; void main(){ vec3 c = min(texture2D(tex, vUv).rgb, vec3(60.0)); float l = max(c.r, max(c.g, c.b)); float k = clamp((l - thr) / max(thr * 0.5, 1e-3), 0.0, 1.0); gl_FragColor = vec4(c * k * k * (3.0 - 2.0 * k), 1.0); }', { tex: { value: accRT.texture }, thr: { value: R.bloomThreshold } });
+    const mDown = pass(`uniform sampler2D tex; uniform vec2 px;
+      void main(){ vec3 a = texture2D(tex, vUv + px * vec2(-2, 2)).rgb, b = texture2D(tex, vUv + px * vec2(0, 2)).rgb, c = texture2D(tex, vUv + px * vec2(2, 2)).rgb,
+        d = texture2D(tex, vUv + px * vec2(-2, 0)).rgb, e = texture2D(tex, vUv).rgb, f = texture2D(tex, vUv + px * vec2(2, 0)).rgb,
+        g = texture2D(tex, vUv + px * vec2(-2, -2)).rgb, h = texture2D(tex, vUv + px * vec2(0, -2)).rgb, i = texture2D(tex, vUv + px * vec2(2, -2)).rgb,
+        j = texture2D(tex, vUv + px * vec2(-1, 1)).rgb, k = texture2D(tex, vUv + px * vec2(1, 1)).rgb, l = texture2D(tex, vUv + px * vec2(-1, -1)).rgb, m = texture2D(tex, vUv + px * vec2(1, -1)).rgb;
+        gl_FragColor = vec4(e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125, 1.0); }`, { tex: { value: null }, px: { value: new THREE.Vector2() } });
+    const mUp = pass(`uniform sampler2D tex, add; uniform vec2 px; uniform float r;
+      void main(){ vec2 o = px * r; vec3 s = texture2D(tex, vUv).rgb * 4.0 + (texture2D(tex, vUv + vec2(o.x, 0)).rgb + texture2D(tex, vUv - vec2(o.x, 0)).rgb + texture2D(tex, vUv + vec2(0, o.y)).rgb + texture2D(tex, vUv - vec2(0, o.y)).rgb) * 2.0
+        + texture2D(tex, vUv + o).rgb + texture2D(tex, vUv - o).rgb + texture2D(tex, vUv + vec2(o.x, -o.y)).rgb + texture2D(tex, vUv + vec2(-o.x, o.y)).rgb;
+        gl_FragColor = vec4(s / 16.0 + texture2D(add, vUv).rgb, 1.0); }`, { tex: { value: null }, add: { value: null }, px: { value: new THREE.Vector2() }, r: { value: R.bloomRadius } });
+
+    const ovCanvas = document.createElement('canvas'); ovCanvas.width = W; ovCanvas.height = H;
+    const ovCtx = ovCanvas.getContext('2d');
+    const ovTex = new THREE.CanvasTexture(ovCanvas); ovTex.colorSpace = THREE.NoColorSpace; ovTex.premultiplyAlpha = true; ovTex.generateMipmaps = false; ovTex.minFilter = THREE.LinearFilter;
+    const mOut = pass(TONE + `
+      uniform sampler2D tex, bloom; uniform float exposure, bloomK, vig, ca, sat, con, lift, levels; uniform int tone; uniform vec2 res;
+      void main(){
+        vec2 d = vUv - 0.5; float r2 = dot(d, d);
+        vec3 c;
+        if (ca > 0.0) { c.r = texture2D(tex, 0.5 + d * (1.0 + ca * r2)).r; c.g = texture2D(tex, vUv).g; c.b = texture2D(tex, 0.5 + d * (1.0 - ca * r2)).b; }
+        else c = texture2D(tex, vUv).rgb;
+        c += texture2D(bloom, vUv).rgb * bloomK / levels;
+        c = max(c * exposure, 0.0);
+        c = tone == 0 ? tmFilmic(c) : tone == 1 ? tmNeutral(c) : tone == 2 ? tmAgx(c) : clamp(c, 0.0, 1.0);
+        float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+        c = mix(vec3(l), c, sat); c = (c - 0.5) * con + 0.5; c = c + lift * (1.0 - c);
+        c *= 1.0 - vig * smoothstep(0.22, 0.8, length(d * vec2(1.0, 0.82)));
+        c = clamp(c, 0.0, 1.0);
+        c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+        gl_FragColor = vec4(c, 1.0);
+      }`, { tex: { value: accRT.texture }, bloom: { value: null }, exposure: { value: R.exposure }, bloomK: { value: R.bloom }, vig: { value: R.vignette }, ca: { value: R.ca }, sat: { value: R.saturation }, con: { value: R.contrast }, lift: { value: R.lift }, levels: { value: 1 }, tone: { value: { filmic: 0, neutral: 1, agx: 2, linear: 3 }[R.tone] ?? 0 }, res: { value: new THREE.Vector2(W, H) } });
+
+    // after grading the picture is 8-bit display colour: optional style filters run here (painterly, dither, halftone...),
+    // then grain and the 2D overlay go on top
+    const LD = { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+    const ldA = new THREE.WebGLRenderTarget(W, H, LD), ldB = new THREE.WebGLRenderTarget(W, H, LD);
+    const mFin = pass(`uniform sampler2D tex, ov; uniform float grain, seed, useOv;
+      float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      void main(){ vec3 c = texture2D(tex, vUv).rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+        float g = (h21(gl_FragCoord.xy + seed) + h21(gl_FragCoord.xy * 1.37 + seed * 1.7) - 1.0);
+        c += g * grain * (0.55 + 0.45 * (1.0 - l));
+        if (useOv > 0.5) { vec4 o = texture2D(ov, vUv); c = o.rgb + c * (1.0 - o.a); }
+        gl_FragColor = vec4(c, 1.0); }`, { tex: { value: ldA.texture }, ov: { value: ovTex }, grain: { value: R.grain }, seed: { value: 0 }, useOv: { value: 0 } });
+    const filters = [];
+    // S.addFilter(fragmentShaderBody, uniforms): a full-screen pass over the graded picture. The shader gets
+    // `uniform sampler2D tex; uniform vec2 res; uniform float time; varying vec2 vUv;` and must set gl_FragColor.
+    S.addFilter = (frag, uniforms = {}) => { const m = pass('uniform sampler2D tex; uniform vec2 res; uniform float time;\n' + frag, Object.assign({ tex: { value: null }, res: { value: new THREE.Vector2(W, H) }, time: { value: 0 } }, uniforms)); filters.push(m); return m; };
+
+    let api = null;
+    const cp = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), nrm = new THREE.Vector3();
+    const rot = new THREE.Matrix4(), plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), saved = [];
+
+    function renderMirrors(i) {
+      for (const m of S.mirrors) {
+        const cam = m.cam;
+        // roughness: tilt the mirror plane a little differently on each sub-render, which blurs the reflection
+        const a = m.rough * 0.12, th = 2 * Math.PI * halton(i + 1, 7), rr = Math.sqrt(halton(i + 1, 11)) * a;
+        nrm.set(Math.cos(th) * rr, 1, Math.sin(th) * rr).normalize();
+        const origin = tmp2.set(0, m.y, 0);
+        camera.getWorldPosition(cp);
+        const view = tmp.copy(origin).sub(cp);
+        if (view.dot(nrm) > 0) continue;
+        view.reflect(nrm).negate().add(origin);
+        rot.extractRotation(camera.matrixWorld);
+        const look = new THREE.Vector3(0, 0, -1).applyMatrix4(rot).add(cp);
+        const target = origin.clone().sub(look).reflect(nrm).negate().add(origin);
+        cam.position.copy(view); cam.up.set(0, 1, 0).applyMatrix4(rot).reflect(nrm); cam.lookAt(target);
+        cam.near = camera.near; cam.far = camera.far; cam.updateMatrixWorld(); cam.projectionMatrix.copy(camera.projectionMatrix);
+        m.u.uMirrorMatrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
+        // clip everything below the mirror (oblique near plane)
+        plane.setFromNormalAndCoplanarPoint(nrm, origin).applyMatrix4(cam.matrixWorldInverse);
+        clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+        const pm = cam.projectionMatrix.elements;
+        q.x = (Math.sign(clip.x) + pm[8]) / pm[0]; q.y = (Math.sign(clip.y) + pm[9]) / pm[5]; q.z = -1; q.w = (1 + pm[10]) / pm[14];
+        clip.multiplyScalar(2 / clip.dot(q));
+        pm[2] = clip.x; pm[6] = clip.y; pm[10] = clip.z + 1 - 0.003; pm[14] = clip.w;
+        m.mesh.visible = false;
+        renderer.setRenderTarget(m.rt); renderer.render(scene, cam);
+        m.mesh.visible = true;
+      }
+    }
+
+    function subRender(t, i, n) {
+      api.update(t);
+      saved.length = 0;
+      // lights with a size: sample a different point on the light each sub-render
+      S.softLights.forEach((s, k) => {
+        const l = s.light; saved.push([l, l.position.clone()]);
+        if (n === 1) return;
+        const u = (halton(i + 1, 3) + k * 0.37) % 1, v = (halton(i + 1, 5) + k * 0.61) % 1, r = Math.sqrt(u) * s.radius, a = 2 * Math.PI * v;
+        tmp.copy(l.position).sub(l.target ? l.target.position : tmp2.set(0, 0, 0)).normalize();
+        right.set(0, 1, 0).cross(tmp); if (right.lengthSq() < 1e-6) right.set(1, 0, 0); right.normalize(); up.crossVectors(tmp, right);
+        l.position.addScaledVector(right, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r);
+      });
+      S.skyLights.forEach((s, k) => {
+        const u = (halton(i + 1, 2) + k * 0.31) % 1, v = (halton(i + 1, 3) + k * 0.53) % 1;
+        const sinT = Math.sqrt(u) * s.spread, cosT = Math.sqrt(Math.max(0, 1 - sinT * sinT)), a = 2 * Math.PI * v;
+        const c = s.light.target.position;
+        if (n === 1) s.light.position.set(c.x + 0.15 * s.dist, c.y + s.dist, c.z + 0.1 * s.dist);
+        else s.light.position.set(c.x + Math.cos(a) * sinT * s.dist, c.y + cosT * s.dist, c.z + Math.sin(a) * sinT * s.dist);
+      });
+      // lens: move the camera across the aperture and shear the view so the focus plane stays put (true depth of field)
+      camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+      const camPos = camera.position.clone(), e = camera.projectionMatrix.elements;
+      if (n > 1) {
+        const ap = camera.userData.aperture || 0, fd = Math.max(0.05, camera.userData.focus || 8);
+        if (ap > 0) {
+          const r = Math.sqrt(halton(i + 1, 2)) * ap, a = 2 * Math.PI * halton(i + 1, 3), dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+          right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
+          camera.position.addScaledVector(right, dx).addScaledVector(up, dy); camera.updateMatrixWorld();
+          e[8] -= e[0] * dx / fd; e[9] -= e[5] * dy / fd;
+        }
+        e[8] += (halton(i + 1, 5) - 0.5) * 2 / W; e[9] += (halton(i + 1, 7) - 0.5) * 2 / H;
+        camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      }
+      if (S.mirrors.length) renderMirrors(i);
+      renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
+      camera.position.copy(camPos); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+      for (const [l, p] of saved) l.position.copy(p);
+    }
+
+    S.seek = (t, sampleOverride) => {
+      const n = sampleOverride || S.samples;
+      renderer.setRenderTarget(accRT); renderer.setClearColor(0x000000, 0); renderer.clear();
+      mAcc.uniforms.w.value = 1 / n;
+      for (let i = 0; i < n; i++) {
+        const ts = n > 1 ? t + ((i + 0.5) / n - 0.5) * R.shutter / R.fps : t;
+        subRender(K.clamp(ts, 0, S.duration), i, n);
+        renderer.autoClear = false; draw(mAcc, accRT); renderer.autoClear = true;
+      }
+      api.update(t); // leave the scene at the exact frame time (for the overlay and anything that reads it)
+      let bloomTex = null;
+      if (R.bloom > 0) {
+        mPre.uniforms.thr.value = R.bloomThreshold; draw(mPre, bl[0].d);
+        for (let i = 1; i < bl.length; i++) { mDown.uniforms.tex.value = bl[i - 1].d.texture; mDown.uniforms.px.value.set(1 / bl[i - 1].w, 1 / bl[i - 1].h); draw(mDown, bl[i].d); }
+        let prev = bl[bl.length - 1].d;
+        for (let i = bl.length - 2; i >= 0; i--) { mUp.uniforms.tex.value = prev.texture; mUp.uniforms.add.value = bl[i].d.texture; mUp.uniforms.px.value.set(1 / prev.width, 1 / prev.height); draw(mUp, bl[i].u); prev = bl[i].u; }
+        bloomTex = prev.texture;
+      }
+      const o = mOut.uniforms;
+      o.bloom.value = bloomTex; o.bloomK.value = bloomTex ? R.bloom : 0; o.levels.value = bl.length; o.exposure.value = R.exposure; o.vig.value = R.vignette; o.ca.value = R.ca; o.sat.value = R.saturation; o.con.value = R.contrast; o.lift.value = R.lift;
+      draw(mOut, ldA);
+      let src = ldA, dst = ldB;
+      for (const f of filters) { f.uniforms.tex.value = src.texture; f.uniforms.time.value = t; draw(f, dst); [src, dst] = [dst, src]; }
+      const fu = mFin.uniforms;
+      fu.tex.value = src.texture; fu.grain.value = R.grain; fu.seed.value = Math.round(t * R.fps) * 17.0 % 1000;
+      if (api.overlay) { ovCtx.clearRect(0, 0, W, H); ovCtx.save(); api.overlay(ovCtx, t, W, H); ovCtx.restore(); ovTex.needsUpdate = true; fu.useOv.value = 1; } else fu.useOv.value = 0;
+      draw(mFin, null);
+    };
+    S.setApi = (a) => { api = typeof a === 'function' ? { update: a } : a; };
+    return S;
+  };
+
+  // Load fonts, build the style and return its stage. `K.run(canvas, style, { samples })`.
+  K.run = async (canvas, style, opts) => {
+    if (style.fonts && document.fonts) await Promise.all(style.fonts.map((f) => document.fonts.load(f).catch(() => null)));
+    const S = K.createStage(canvas, style, opts);
+    S.setApi(await style.build(S));
+    return S;
+  };
+
+  root.K = K;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+});</script>
+<script>(window.__parts = window.__parts || []).push(function () {
+// sound.js: a small synthesized sound kit for the style explainers. Plain Web Audio, no audio files.
+// Voiceover mode: SOUND.kit(ctx, { voiceover: true }) drops beds and music, plays anything marked minor
+// (play(..., { minor: true }), tone/noise { minor: true }, or scheduled inside k.withMinor(() => ...)) at about 60%
+// volume instead of full, and sits all effects a little lower, so the narration stays on top while the piece still
+// sounds alive. In the full mix, minor sounds play at full volume. Scores can read k.vo to branch further.
+// A style adds   explainerSound(k) { k.bed('room', 0, D); k.play('pop', 1.25); ... }   and the same
+// call schedules into a live AudioContext (the player) or an OfflineAudioContext (the video render).
+// Times are seconds on the explainer's own clock. Randomness is seeded, so every render is identical.
+(function () {
+  'use strict';
+  const SOUND = (window.SOUND = {});
+  const TINY = 1e-4;
+
+  // seeded random in [0,1), keyed by any string
+  function rand(key) {
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let a = h >>> 0 || 1;
+    return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  // note names to Hz: 'A4' = 440, 'C#5', 'Eb3'
+  const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function hz(n) {
+    if (typeof n === 'number') return n;
+    const m = /^([A-G])([#b]?)(-?\d)$/.exec(n);
+    const semis = STEP[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (Number(m[3]) - 4) * 12 - 9;
+    return 440 * Math.pow(2, semis / 12);
+  }
+  SOUND.hz = hz;
+
+  SOUND.kit = function (ctx, opts) {
+    const o = opts || {};
+    const VO = !!o.voiceover;
+    const MINOR = 0.6; // voiceover-mode volume for minor sounds
+    let inMinor = false;
+    const gainOf = (p, d) => (p.gain == null ? d : p.gain) * (VO && (p.minor || inMinor) ? MINOR : 1);
+    const T0 = (o.start || 0) - 0; // explainer time that maps to ctx time `base`
+    const base = ctx.currentTime + (o.delay || 0);
+    // Start times snap to the sample grid (+ a quarter sample): in Chrome a source started a hair off the grid can
+    // spike to about twice its set level.
+    const SR = ctx.sampleRate;
+    const at = (t) => (Math.round((base + (t - T0)) * SR) + 0.25) / SR;
+
+    // ---- buses: sfx, amb, music -> compressor -> master; one shared reverb send
+    const master = ctx.createGain(); master.gain.value = o.master == null ? 0.9 : o.master;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.18;
+    comp.connect(master); master.connect(o.dest || ctx.destination);
+    const bus = {};
+    for (const [name, g] of Object.entries({ sfx: VO ? 0.7 : 0.85, amb: 0.5, music: 0.45 })) { bus[name] = ctx.createGain(); bus[name].gain.value = g; bus[name].connect(comp); }
+
+    // generated room reverb: decaying stereo noise, darker toward the tail
+    const verb = ctx.createConvolver();
+    {
+      const secs = 1.6, n = Math.floor(secs * ctx.sampleRate), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const r = rand('verb' + c), d = ir.getChannelData(c); let lp = 0;
+        for (let i = 0; i < n; i++) { const u = i / n; lp += (0.6 - 0.45 * u) * ((r() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - u, 3); }
+      }
+      verb.buffer = ir;
+    }
+    const verbIn = ctx.createGain(); verbIn.gain.value = 0.9; verbIn.connect(verb); verb.connect(comp);
+
+    // seeded noise buffers: white, pink-ish and brown
+    const noiseBuf = {};
+    {
+      const n = Math.floor(2.5 * ctx.sampleRate);
+      for (const kind of ['white', 'pink', 'brown']) {
+        const b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), r = rand('noise-' + kind);
+        let p0 = 0, p1 = 0, p2 = 0, br = 0;
+        for (let i = 0; i < n; i++) {
+          const w = r() * 2 - 1;
+          if (kind === 'white') d[i] = w;
+          else if (kind === 'pink') { p0 = 0.997 * p0 + 0.029 * w; p1 = 0.985 * p1 + 0.032 * w; p2 = 0.95 * p2 + 0.048 * w; d[i] = (p0 + p1 + p2 + w * 0.05) * 2.2; }
+          else { br = (br + 0.02 * w) / 1.02; d[i] = br * 3.2; }
+        }
+        noiseBuf[kind] = b;
+      }
+    }
+
+    // ---- automation helpers
+    // a value or [[dt, value], ...] from the voice start; ramps are exponential (frequencies)
+    function sweep(param, v, t) {
+      if (!Array.isArray(v)) { param.setValueAtTime(v, t); return; }
+      param.setValueAtTime(v[0][1], t + v[0][0]);
+      for (let i = 1; i < v.length; i++) param.exponentialRampToValueAtTime(Math.max(v[i][1], 1), t + v[i][0]);
+    }
+    // amplitude: linear attack to `gain`, optional hold, exponential release to silence by `dur`
+    function shape(param, t, gain, dur, a, hold) {
+      a = Math.min(a == null ? 0.004 : a, dur * 0.9);
+      hold = Math.min(hold || 0, dur - a);
+      param.setValueAtTime(0, t);
+      param.linearRampToValueAtTime(gain, t + a);
+      if (hold > 0) param.setValueAtTime(gain, t + a + hold);
+      param.exponentialRampToValueAtTime(TINY, t + dur);
+      param.setValueAtTime(0, t + dur + 0.001);
+    }
+    function out(node, p) {
+      const pan = ctx.createStereoPanner(); pan.pan.value = Math.max(-1, Math.min(1, p.pan || 0));
+      node.connect(pan); pan.connect(bus[p.bus || 'sfx']);
+      if (p.verb) { const s = ctx.createGain(); s.gain.value = p.verb; pan.connect(s); s.connect(verbIn); }
+    }
+    function filterNode(p, t) {
+      if (!p.filter) return null;
+      const f = ctx.createBiquadFilter(); f.type = p.filter; f.Q.value = p.q == null ? 1 : p.q;
+      sweep(f.frequency, p.f == null ? 1000 : p.f, t);
+      return f;
+    }
+
+    // Live playback from the middle of a piece: a long sound (a bed, a pad) that began before that point has a start
+    // time in the past, which Web Audio refuses. Pick it up now, at its held level, for the time it has left.
+    function late(t, dur, p) {
+      if (t >= ctx.currentTime) return null;   // never true in an offline render, so rendered sound is unchanged
+      const now = ctx.currentTime + 0.01;
+      const cut = now - t, left = dur - cut;
+      if (left < 0.08) return { skip: true };
+      const a = Math.min(0.05, left / 2);
+      return { t: now, dur: left, p: Object.assign({}, p, { a, hold: Math.max(0, Math.min(left - a - 0.02, (p.a == null ? 0.004 : p.a) + (p.hold || 0) - cut)) }) };
+    }
+
+    // ---- primitives
+    // tone(t, { f, type, dur, gain, a, hold, pan, verb, bus, filter, f2 (filter freq), q, detune })
+    function tone(time, p) {
+      let t = at(time), dur = p.dur || 0.2;
+      if (t + dur < ctx.currentTime || (time < T0 - 0.001 && dur < 1.5)) return;
+      const lt = late(t, dur, p); if (lt) { if (lt.skip) return; t = lt.t; dur = lt.dur; p = lt.p; }
+      const osc = ctx.createOscillator(); osc.type = p.type || 'sine';
+      sweep(osc.frequency, Array.isArray(p.f) ? p.f.map(([d, v]) => [d, hz(v)]) : hz(p.f || 440), t);
+      if (p.detune) osc.detune.value = p.detune;
+      const g = ctx.createGain(); shape(g.gain, t, gainOf(p, 0.3), dur, p.a, p.hold);
+      let node = osc;
+      if (p.filter) { const f = ctx.createBiquadFilter(); f.type = p.filter; f.Q.value = p.q == null ? 0.8 : p.q; sweep(f.frequency, p.f2 || 2000, t); osc.connect(f); node = f; }
+      node.connect(g); out(g, p);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+    // noise(t, { dur, color, filter, f, q, gain, a, hold, pan, verb, bus, rate })
+    function noise(time, p) {
+      let t = at(time), dur = p.dur || 0.2;
+      if (t + dur < ctx.currentTime || (time < T0 - 0.001 && dur < 1.5)) return;
+      const lt = late(t, dur, p); if (lt) { if (lt.skip) return; t = lt.t; dur = lt.dur; p = lt.p; }
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf[p.color || 'white']; src.loop = true;
+      if (p.rate) src.playbackRate.value = p.rate;
+      const g = ctx.createGain(); shape(g.gain, t, gainOf(p, 0.3), dur, p.a, p.hold);
+      const f = filterNode(p, t);
+      if (f) { src.connect(f); f.connect(g); } else src.connect(g);
+      out(g, p);
+      const off = rand('off' + time + (p.f || ''))() * 2;
+      src.start(t, off); src.stop(t + dur + 0.02);
+    }
+
+    // ---- named sounds. play(name, t, opts): opts.gain scales the whole sound, opts.pan places it.
+    const S = {
+      // UI / motion graphics
+      pop: (t, o) => { tone(t, { f: [[0, o.f || 620], [0.07, (o.f || 620) * 0.45]], dur: 0.1, gain: 0.32 * o.g, pan: o.pan }); noise(t, { dur: 0.012, filter: 'highpass', f: 3000, gain: 0.12 * o.g, pan: o.pan }); },
+      tick: (t, o) => noise(t, { dur: 0.018, filter: 'bandpass', f: o.f || 4200, q: 2.5, gain: 0.3 * o.g, pan: o.pan }),
+      click: (t, o) => { tone(t, { f: o.f || 1900, type: 'square', dur: 0.02, gain: 0.08 * o.g, filter: 'lowpass', f2: 3000, pan: o.pan }); noise(t, { dur: 0.01, filter: 'highpass', f: 2500, gain: 0.15 * o.g, pan: o.pan }); },
+      tock: (t, o) => { tone(t, { f: o.f || 820, dur: 0.07, gain: 0.25 * o.g, pan: o.pan }); noise(t, { dur: 0.05, filter: 'bandpass', f: o.f || 820, q: 9, gain: 0.35 * o.g, pan: o.pan }); },
+      blip: (t, o) => tone(t, { f: o.f || 'E6', type: o.type || 'square', dur: o.dur || 0.07, gain: 0.07 * o.g, a: 0.002, hold: (o.dur || 0.07) * 0.6, pan: o.pan }),
+      whoosh: (t, o) => { const d = o.dur || 0.45; noise(t, { dur: d, color: 'pink', filter: 'bandpass', f: [[0, 350], [d * 0.55, o.top || 2600], [d, 700]], q: 0.9, gain: 0.32 * o.g, a: d * 0.5, pan: o.pan, verb: 0.15 }); },
+      swish: (t, o) => { const d = o.dur || 0.18; noise(t, { dur: d, filter: 'highpass', f: [[0, 1800], [d, 5200]], q: 0.7, gain: 0.22 * o.g, a: d * 0.35, pan: o.pan }); },
+      riser: (t, o) => { const d = o.dur || 0.8; noise(t, { dur: d, color: 'pink', filter: 'bandpass', f: [[0, 300], [d, 4000]], q: 1.2, gain: 0.25 * o.g, a: d * 0.95, pan: o.pan, verb: 0.2 }); tone(t, { f: [[0, 180], [d, 720]], type: 'triangle', dur: d, gain: 0.06 * o.g, a: d * 0.9 }); },
+      thud: (t, o) => { tone(t, { f: [[0, o.f || 130], [0.16, 42]], dur: 0.26, gain: 0.55 * o.g, pan: o.pan }); noise(t, { dur: 0.09, color: 'brown', filter: 'lowpass', f: 500, gain: 0.35 * o.g, pan: o.pan }); },
+      impact: (t, o) => { S.thud(t, o); noise(t, { dur: 0.7, color: 'pink', filter: 'lowpass', f: [[0, 2400], [0.6, 300]], gain: 0.3 * o.g, verb: 0.35, pan: o.pan }); },
+      stamp: (t, o) => { S.thud(t, { ...o, f: 160 }); noise(t, { dur: 0.05, filter: 'bandpass', f: 1300, q: 1.2, gain: 0.4 * o.g, pan: o.pan }); noise(t + 0.004, { dur: 0.012, filter: 'highpass', f: 3500, gain: 0.25 * o.g, pan: o.pan }); },
+      ding: (t, o) => { const f = hz(o.f || 'E6'); tone(t, { f, dur: 1.3, gain: 0.2 * o.g, verb: 0.3, pan: o.pan }); tone(t, { f: f * 2.76, dur: 0.5, gain: 0.05 * o.g, verb: 0.3, pan: o.pan }); },
+      success: (t, o) => { S.ding(t, { ...o, f: o.f || 'C6' }); S.ding(t + 0.09, { ...o, f: hz(o.f || 'C6') * 1.5, g: o.g * 0.9 }); },
+      error: (t, o) => { tone(t, { f: o.f || 'A3', type: 'square', dur: 0.13, gain: 0.09 * o.g, hold: 0.08, filter: 'lowpass', f2: 1400, pan: o.pan }); tone(t + 0.15, { f: hz(o.f || 'A3') * 0.8, type: 'square', dur: 0.22, gain: 0.09 * o.g, hold: 0.14, filter: 'lowpass', f2: 1200, pan: o.pan }); },
+      buzz: (t, o) => { const d = o.dur || 0.3; tone(t, { f: o.f || 110, type: 'sawtooth', dur: d, gain: 0.12 * o.g, hold: d * 0.7, filter: 'lowpass', f2: 900, pan: o.pan }); tone(t, { f: (o.f || 110) * 1.01, type: 'sawtooth', dur: d, gain: 0.1 * o.g, hold: d * 0.7, filter: 'lowpass', f2: 900, pan: o.pan }); },
+      sparkle: (t, o) => { const r = rand('sparkle' + t), notes = ['C6', 'D6', 'E6', 'G6', 'A6', 'C7']; for (let i = 0; i < (o.n || 6); i++) { const ti = t + i * 0.04 + r() * 0.01, f = hz(notes[Math.floor(r() * notes.length)]), pan = r() * 1.2 - 0.6; tone(ti, { f, dur: 0.6, gain: 0.04 * o.g, a: 0.002, verb: 0.35, pan }); tone(ti, { f: f * 2.76, dur: 0.2, gain: 0.012 * o.g, a: 0.002, pan }); } },
+      glitch: (t, o) => { const r = rand('glitch' + t); for (let i = 0; i < 7; i++) tone(t + i * 0.022, { f: 200 + r() * 1800, type: 'square', dur: 0.02, gain: 0.07 * o.g, a: 0.001, hold: 0.015, pan: r() * 1.4 - 0.7 }); noise(t, { dur: 0.16, filter: 'bandpass', f: 2500, q: 0.6, gain: 0.12 * o.g }); },
+      shutter: (t, o) => { S.click(t, o); noise(t + 0.06, { dur: 0.04, filter: 'bandpass', f: 2200, q: 1, gain: 0.2 * o.g, pan: o.pan }); },
+      count: (t, o) => S.tick(t, { ...o, f: o.f || 5200, g: o.g * 0.7 }),
+
+      // hand-made media
+      // stroke: a pen/marker/chalk/pencil stroke over `dur` seconds. material sets the surface sound.
+      stroke: (t, o) => {
+        const d = o.dur || 0.4, m = o.material || 'marker', r = rand('stroke' + m + t);
+        const M = {
+          marker: { f: 2900, q: 2.2, g: 0.16, grain: 0.05 },
+          chalk: { f: 1700, q: 0.6, g: 0.22, grain: 0.028 },
+          pencil: { f: 4600, q: 0.8, g: 0.16, grain: 0.04, filter: 'highpass' },
+          pen: { f: 4200, q: 1.6, g: 0.08, grain: 0.06 },
+          brush: { f: 900, q: 0.5, g: 0.1, grain: 0.09, color: 'pink' },
+          sharpie: { f: 2400, q: 1.4, g: 0.2, grain: 0.045 },
+        }[m];
+        for (let x = 0; x < d; x += M.grain * (0.7 + r() * 0.6)) {
+          const gd = M.grain * (0.8 + r() * 0.9);
+          noise(t + x, { dur: gd, color: M.color, filter: M.filter || 'bandpass', f: M.f * (0.8 + r() * 0.4), q: M.q, gain: M.g * o.g * (0.6 + r() * 0.5), a: gd * 0.3, pan: (o.pan || 0) + (r() - 0.5) * 0.2 });
+        }
+      },
+      // paper: picking up / slapping down / turning a sheet
+      paper: (t, o) => { const d = o.dur || 0.35, r = rand('paper' + t); for (let x = 0; x < d; x += 0.025 + r() * 0.03) noise(t + x, { dur: 0.05, filter: 'bandpass', f: 1200 + r() * 2600, q: 0.9, gain: 0.12 * o.g * (1 - x / d * 0.5), pan: o.pan }); },
+      slap: (t, o) => { noise(t, { dur: 0.07, filter: 'highpass', f: 900, gain: 0.45 * o.g, a: 0.001, pan: o.pan }); tone(t, { f: [[0, 180], [0.06, 70]], dur: 0.1, gain: 0.25 * o.g, pan: o.pan }); },
+      tape: (t, o) => { noise(t, { dur: o.dur || 0.5, filter: 'bandpass', f: [[0, 900], [o.dur || 0.5, 2200]], q: 1.8, gain: 0.18 * o.g, a: 0.02, pan: o.pan }); },
+      press: (t, o) => { S.thud(t, { ...o, f: 95, g: o.g * 0.9 }); noise(t + 0.01, { dur: 0.25, color: 'brown', filter: 'lowpass', f: 700, gain: 0.25 * o.g, pan: o.pan }); },
+      roller: (t, o) => { const d = o.dur || 0.6; noise(t, { dur: d, color: 'brown', filter: 'bandpass', f: 380, q: 1.5, gain: 0.3 * o.g, a: 0.05, hold: d * 0.6, pan: o.pan }); for (let x = 0; x < d; x += 0.07) S.tock(t + x, { f: 300, g: o.g * 0.15, pan: o.pan }); },
+      erase: (t, o) => { const d = o.dur || 0.6, r = rand('erase' + t); for (let x = 0; x < d; x += 0.06 + r() * 0.04) noise(t + x, { dur: 0.08, color: 'pink', filter: 'bandpass', f: 700 + r() * 500, q: 0.8, gain: 0.22 * o.g, a: 0.03, pan: (r() - 0.5) * 0.5 }); },
+
+      // machines and screens
+      key: (t, o) => { const r = rand('key' + t); noise(t, { dur: 0.025, filter: 'bandpass', f: 2600 + r() * 1200, q: 2, gain: 0.25 * o.g, a: 0.001, pan: o.pan }); tone(t, { f: 160 + r() * 40, dur: 0.04, gain: 0.12 * o.g, pan: o.pan }); },
+      typing: (t, o) => { const r = rand('typing' + t), n = o.n || 8, rate = o.rate || 0.09; for (let i = 0; i < n; i++) S.key(t + i * rate * (0.75 + r() * 0.5), { g: o.g * (0.7 + r() * 0.4), pan: o.pan }); },
+      typebar: (t, o) => { S.key(t, o); noise(t + 0.008, { dur: 0.03, filter: 'bandpass', f: 1100, q: 4, gain: 0.35 * o.g, pan: o.pan }); },
+      bell: (t, o) => S.ding(t, { ...o, f: o.f || 'A6' }),
+      boot: (t, o) => { tone(t, { f: [[0, 80], [0.35, 1600]], type: 'sine', dur: 0.5, gain: 0.08 * o.g, a: 0.3 }); S.blip(t + 0.45, { ...o, f: 'C6', dur: 0.12 }); },
+      crtOn: (t, o) => { noise(t, { dur: 0.25, filter: 'highpass', f: 2000, gain: 0.2 * o.g, a: 0.001 }); tone(t, { f: 15700, dur: 1.5, gain: 0.02 * o.g, a: 0.1, hold: 1 }); S.thud(t, { ...o, f: 90, g: o.g * 0.5 }); },
+      neon: (t, o) => { const d = o.dur || 0.25, r = rand('neon' + t); for (let x = 0; x < d; x += 0.035 + r() * 0.04) tone(t + x, { f: 120, type: 'sawtooth', dur: 0.03, gain: 0.3 * o.g * (0.5 + r() * 0.5), filter: 'bandpass', f2: 1200, q: 1.2, pan: o.pan }); },
+      // chip (8-bit console) sounds: raw square/triangle, no filtering
+      coin: (t, o) => { tone(t, { f: 'B5', type: 'square', dur: 0.07, gain: 0.07 * o.g, a: 0.001, hold: 0.06 }); tone(t + 0.07, { f: 'E6', type: 'square', dur: 0.3, gain: 0.07 * o.g, a: 0.001, hold: 0.1 }); },
+      jump: (t, o) => tone(t, { f: [[0, 260], [0.16, 820]], type: 'square', dur: 0.18, gain: 0.07 * o.g, a: 0.001, hold: 0.12 }),
+      hurt: (t, o) => { tone(t, { f: [[0, 600], [0.25, 90]], type: 'square', dur: 0.28, gain: 0.08 * o.g, a: 0.001, hold: 0.2 }); noise(t, { dur: 0.2, filter: 'lowpass', f: 1800, gain: 0.15 * o.g, rate: 0.25 }); },
+      powerup: (t, o) => ['C5', 'E5', 'G5', 'C6', 'E6', 'G6', 'C7'].forEach((n, i) => tone(t + i * 0.045, { f: n, type: 'square', dur: 0.06, gain: 0.06 * o.g, a: 0.001, hold: 0.05 })),
+      select: (t, o) => { S.blip(t, { ...o, f: 'A5', dur: 0.04 }); S.blip(t + 0.05, { ...o, f: 'E6', dur: 0.05 }); },
+      text: (t, o) => { const n = o.n || 10, rate = o.rate || 0.05; for (let i = 0; i < n; i++) tone(t + i * rate, { f: i % 2 ? 'C6' : 'G5', type: 'square', dur: 0.025, gain: 0.04 * o.g, a: 0.001, hold: 0.015 }); },
+    };
+
+    function play(name, t, opts) {
+      const fn = S[name];
+      if (!fn) throw new Error('unknown sound: ' + name);
+      const o2 = Object.assign({}, opts); o2.g = o2.gain == null ? 1 : o2.gain;
+      if (opts && opts.minor) withMinor(() => fn(t, o2)); else fn(t, o2);
+    }
+
+    // everything scheduled inside fn counts as minor (quieter in voiceover mode)
+    function withMinor(fn) { const was = inMinor; inMinor = true; try { fn(); } finally { inMinor = was; } }
+
+    // ---- beds: continuous sound under a stretch of time. bed(name, t0, t1, opts)
+    function bed(name, t0, t1, p) {
+      if (VO) return;
+      p = p || {}; const g = p.gain == null ? 1 : p.gain, d = t1 - t0, fade = Math.min(0.4, d / 4);
+      const long = (q) => Object.assign({ dur: d, a: fade, hold: d - fade * 2, bus: 'amb' }, q);
+      if (name === 'room') noise(t0, long({ color: 'brown', filter: 'lowpass', f: 320, gain: 0.12 * g }));
+      else if (name === 'hiss') noise(t0, long({ color: 'pink', filter: 'highpass', f: 5000, gain: 0.02 * g }));
+      else if (name === 'hum') { tone(t0, long({ f: 60, gain: 0.05 * g })); tone(t0, long({ f: 120, gain: 0.025 * g })); tone(t0, long({ f: 180, type: 'triangle', gain: 0.012 * g })); }
+      else if (name === 'rain') { noise(t0, long({ color: 'pink', filter: 'bandpass', f: 2500, q: 0.4, gain: 0.08 * g })); const r = rand('rain'); for (let x = 0; x < d; x += 0.04 + r() * 0.08) noise(t0 + x, { dur: 0.01, filter: 'highpass', f: 4000, gain: 0.04 * g * r(), bus: 'amb', pan: r() * 1.6 - 0.8 }); }
+      else if (name === 'projector') { noise(t0, long({ color: 'pink', filter: 'highpass', f: 3000, gain: 0.03 * g })); for (let x = 0; x < d; x += 1 / 24) S.tock(t0 + x, { f: 700, g: 0.04 * g, pan: 0.3 }); }
+      else if (name === 'vinyl') { noise(t0, long({ color: 'pink', filter: 'bandpass', f: 1500, q: 0.5, gain: 0.025 * g })); const r = rand('vinyl'); for (let x = 0; x < d; x += 0.08 + r() * 0.4) noise(t0 + x, { dur: 0.006, filter: 'highpass', f: 2500, gain: 0.08 * g * r(), bus: 'amb' }); }
+      else throw new Error('unknown bed: ' + name);
+    }
+
+    // ---- music: optional light beds that sit under the effects. music(name, t0, t1, { bpm, chords, gain })
+    // chords: list of note arrays, one per bar, cycled. e.g. [['C4','E4','G4','B4'], ['A3','C4','E4','G4']]
+    function music(name, t0, t1, p) {
+      if (VO) return;
+      p = p || {}; const g = p.gain == null ? 1 : p.gain, bpm = p.bpm || 100, beat = 60 / bpm, bar = beat * 4;
+      const chords = p.chords || [['C4', 'E4', 'G4', 'B4'], ['A3', 'C4', 'E4', 'G4'], ['F3', 'A3', 'C4', 'E4'], ['G3', 'B3', 'D4', 'F4']];
+      let i = 0;
+      for (let t = t0; t < t1 - 0.05; t += bar, i++) {
+        const ch = chords[i % chords.length], len = Math.min(bar, t1 - t);
+        if (name === 'pad' || name === 'pulse') ch.forEach((n, k) => { tone(t, { f: n, type: 'triangle', dur: len + 0.3, gain: 0.035 * g, a: 0.25, hold: len - 0.3, bus: 'music', filter: 'lowpass', f2: 1400, pan: (k - 1.5) * 0.25, verb: 0.25 }); tone(t, { f: hz(n) * 1.004, type: 'sine', dur: len + 0.3, gain: 0.03 * g, a: 0.3, hold: len - 0.3, bus: 'music' }); });
+        if (name === 'pulse') for (let b = 0; b < 4 && t + b * beat < t1 - 0.05; b++) {
+          const tb = t + b * beat;
+          tone(tb, { f: [[0, 110], [0.1, 50]], dur: 0.18, gain: (b % 2 ? 0.16 : 0.26) * g, bus: 'music' });
+          noise(tb + beat / 2, { dur: 0.04, filter: 'highpass', f: 7000, gain: 0.05 * g, bus: 'music' });
+          tone(tb + beat / 2, { f: hz(ch[0]) / 2, type: 'triangle', dur: beat * 0.45, gain: 0.08 * g, bus: 'music' });
+        }
+        if (name === 'chip') for (let s = 0; s < 8 && t + s * beat / 2 < t1 - 0.05; s++) {
+          const ts = t + s * beat / 2;
+          tone(ts, { f: hz(ch[0]) / 2, type: 'triangle', dur: beat * 0.45, gain: 0.12 * g, a: 0.001, hold: beat * 0.35, bus: 'music' });
+          tone(ts, { f: ch[[0, 1, 2, 3, 2, 1, 2, 3][s]], type: 'square', dur: beat * 0.4, gain: 0.03 * g, a: 0.001, hold: beat * 0.25, bus: 'music' });
+        }
+      }
+    }
+
+    return { play, bed, music, tone, noise, withMinor, hz, vo: VO, sounds: Object.keys(S) };
+  };
+
+  // Live playback for a player: SOUND.live(scoreFn, fromT, { voiceover, master }) starts the score from explainer time
+  // fromT right now and returns stop(). Call stop() on pause or seek, and SOUND.live again on play.
+  SOUND.live = function (fn, fromT, opts) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    fn(SOUND.kit(ctx, Object.assign({}, opts, { start: fromT || 0, delay: 0.03 })));
+    return () => { try { ctx.close(); } catch (e) {} };
+  };
+
+  // Render a style's explainerSound into an OfflineAudioContext; returns interleaved float stereo.
+  SOUND.renderOffline = async function (fn, duration, sampleRate, kitOpts) {
+    const sr = sampleRate || 48000, len = Math.ceil(duration * sr);
+    const ctx = new OfflineAudioContext(2, len, sr);
+    fn(SOUND.kit(ctx, kitOpts || {}));
+    const buf = await ctx.startRendering();
+    const L = buf.getChannelData(0), R = buf.getChannelData(1), inter = new Float32Array(len * 2);
+    let peak = 0;
+    for (let i = 0; i < len; i++) { inter[2 * i] = L[i]; inter[2 * i + 1] = R[i]; peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); }
+    return { inter, peak, frames: len, sr };
+  };
+})();
+
+});</script>
+<script>(window.__parts = window.__parts || []).push(function () {
+// BELL WORLD: the shared Tiny Diorama for bell ringers. A round tile turns on its turntable; a toy 1950s car drives
+// the ring road to one stop per slide game, laid out around the tile in slide order; a giant 45 turns in the middle
+// of town. Games (games/slide-NN.js) register with BELL.game({...}) and build their own little scene in a stop frame.
+// Classic script. Needs THREE and K (lib/stage.js). update(t) is a pure function of t and the game record window.G.
+(function () {
+  'use strict';
+  const BELL = (window.BELL = window.BELL || {});
+  BELL.games = BELL.games || {};
+  BELL.game = (def) => { BELL.games[def.slide] = def; return def; };
+  BELL.TRAVEL = 3.4;   // seconds to drive from one stop to the next
+  // The game record the picture is drawn from. The player writes it; the world only reads it.
+  //   start   time the needle dropped (null on the title screen)      at      index of the stop the car is at
+  //   leave   time the car left stop `at` for the next (or null)       done[k] time stop k's sign flipped
+  //   dusk    time the finale began                                    hover   { stop, id } under the pointer
+  //   ans[q]  { t, ok, value } for question q ('s2-q1' ...)            draft[q] the selection not yet checked
+  BELL.blankG = () => ({ start: null, at: 0, leave: null, done: [], dusk: null, ans: {}, draft: {}, hover: null });
+
+  BELL.makeStyle = function (games, opts = {}) {
+    const HUB = opts.hub || ['SPIN THE', 'FIFTIES', '45 RPM', '1950s'];   // the label on the giant record in the middle
+    const THREE = window.THREE, K = window.K;
+    const N = games.length, SLOTS = Math.max(N, 4), Z = Math.max(1, N / 6);
+    const TILE_R = 9.6 * Z, ROAD_R = 8.0 * Z, ROAD_W = 1.1, STOP_R = 4.6 * Z, FLOOR = -3.6;
+    const STEP = (Math.PI * 2) / SLOTS;
+    const PARK = -0.3 / Z;               // where the car waits, along the road from its stop (radians)
+    const TRAVEL = BELL.TRAVEL;
+    const PAL = {
+      backdrop: '#b4d2de', evening: '#8fa6cc', grass: '#9fc47c', leaf: ['#5fa574', '#3f866c', '#84ba6b'], trunk: '#8b5b3e',
+      earth: ['#5c4135', '#8f6248', '#c9955f', '#7c7f8e'], stone: ['#a9a9b0', '#d9cdb8', '#8d8f9c'],
+      cream: '#f6ebd8', slate: '#44718a', mustard: '#f0b040', accent: '#e9573f', glass: '#2c4658', dark: '#272b36',
+      road: '#6e7080', kraft: '#cb9c68', skin: '#f2c8a2', smoke: '#ffffff', water: '#8fd0e0', lampGlow: '#ffc56e',
+      brick: '#c46a4e', mint: '#8fcfc0', chrome: '#dde2e8', wood: '#8b4a2b', vinyl: '#1d1f26', rose: '#e88aa0', sky: '#5fb8c9', tv: '#9fe3ff', neon: '#ff6f91',
+    };
+    const FONT = '600 160px "Fredoka"';
+    const D2R = Math.PI / 180;
+    const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+    // ---------------------------------------------------------------- the diorama kit (from the reference style)
+    function ring(w, d, r, n = 10) {
+      const pts = [], hx = w / 2 - r, hz = d / 2 - r; let u = 0, px = 0, pz = 0;
+      for (let k = 0; k < 4; k++) for (let i = 0; i <= n; i++) {
+        const a = (k + i / n) * Math.PI / 2, x = (k === 0 || k === 3 ? hx : -hx) + r * Math.cos(a), z = (k < 2 ? hz : -hz) + r * Math.sin(a);
+        if (pts.length) u += Math.hypot(x - px, z - pz);
+        px = x; pz = z; pts.push({ x, z, nx: Math.cos(a), nz: Math.sin(a), u });
+      }
+      pts.push({ ...pts[0], u: u + Math.hypot(pts[0].x - px, pts[0].z - pz) });
+      pts.around = pts[pts.length - 1].u;
+      return pts;
+    }
+    function loft(loop, profile, cap = true) {
+      const P = profile.map(([inset, y, a], j) => { const p0 = profile[Math.max(0, j - 1)], p1 = profile[Math.min(profile.length - 1, j + 1)]; return [inset, y, a == null ? Math.atan2(p0[1] - p1[1], p0[0] - p1[0]) : a]; });
+      const M = loop.length, pos = [], nor = [], uv = [], idx = [], y0 = P[0][1], y1 = P[P.length - 1][1];
+      for (const [inset, y, a] of P) for (const p of loop) { pos.push(p.x - p.nx * inset, y, p.z - p.nz * inset); nor.push(p.nx * Math.sin(a), Math.cos(a), p.nz * Math.sin(a)); uv.push(p.u / loop.around, (y - y1) / (y0 - y1 || 1)); }
+      for (let j = 0; j < P.length - 1; j++) for (let i = 0; i < M - 1; i++) { const a = j * M + i, b = a + 1, c = a + M, d = c + 1; idx.push(a, b, c, b, d, c); }
+      const g = new THREE.BufferGeometry(), sideCount = idx.length;
+      if (cap) {
+        const base = pos.length / 3; pos.push(0, y0, 0); nor.push(0, 1, 0); uv.push(0, 0);
+        for (const p of loop) { const x = p.x - p.nx * P[0][0], z = p.z - p.nz * P[0][0]; pos.push(x, y0, z); nor.push(0, 1, 0); uv.push(x, z); }
+        for (let i = 0; i < M - 1; i++) idx.push(base, base + 2 + i, base + 1 + i);
+      }
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx); g.addGroup(0, sideCount, 0); if (cap) g.addGroup(sideCount, idx.length - sideCount, 1);
+      return g;
+    }
+    const lip = (r, y, n = 5) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI / 2; return [r * (1 - Math.sin(a)), y - r * (1 - Math.cos(a)), a]; });
+    function prism(pts, r, depth, bevel = 0.04) {
+      const s = new THREE.Shape(), n = pts.length;
+      pts.forEach((p, i) => {
+        const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], da = Math.hypot(a[0] - p[0], a[1] - p[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1]), k = Math.min(Array.isArray(r) ? r[i] : r, da / 2, db / 2);
+        const p0 = [p[0] + (a[0] - p[0]) * k / da, p[1] + (a[1] - p[1]) * k / da], p1 = [p[0] + (b[0] - p[0]) * k / db, p[1] + (b[1] - p[1]) * k / db];
+        if (i === 0) s.moveTo(p0[0], p0[1]); else s.lineTo(p0[0], p0[1]);
+        s.quadraticCurveTo(p[0], p[1], p1[0], p1[1]);
+      });
+      s.closePath();
+      const g = new THREE.ExtrudeGeometry(s, { depth: depth - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 3, curveSegments: 6 });
+      g.translate(0, 0, -(depth - 2 * bevel) / 2);
+      return g;
+    }
+    const paints = new Map();
+    const paint = (hex, rough = 0.86) => { const key = hex + rough; if (!paints.has(key)) paints.set(key, new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0 })); return paints.get(key); };
+    const lampPaint = (hex = PAL.glass, glow = PAL.lampGlow) => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.45, emissive: glow, emissiveIntensity: 0 });
+    function put(parent, geo, mat, p = [0, 0, 0], r, cast = true) {
+      const m = new THREE.Mesh(geo, typeof mat === 'string' ? paint(mat) : mat); m.position.set(p[0], p[1], p[2]); if (r) m.rotation.set(r[0], r[1], r[2]);
+      m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
+    }
+    const box = (parent, w, h, d, color, p, r = 0.06, rot) => put(parent, K.roundedBox(w, h, d, r, 4), color, p, rot);
+    const decal = (parent, w, h, r, mat, p, rot) => put(parent, K.roundedRect(w, h, r), mat, p, rot, false);
+    const cyl = (parent, r0, r1, h, color, p, rot, seg = 20) => put(parent, new THREE.CylinderGeometry(r0, r1, h, seg), color, p, rot);
+    const group = (parent, p = [0, 0, 0], ry = 0) => { const g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); g.rotation.y = ry; parent.add(g); return g; };
+    const plinth = (parent, w, d, p, color = PAL.slate) => put(parent, loft(ring(w, d, 0.16), [...lip(0.05, 0.12), [0, 0, Math.PI / 2]]), color, p);
+    const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+    const hitbox = (parent, w, h, d, p) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), hitMat); m.position.set(p[0], p[1], p[2]); parent.add(m); return m; };
+    function textTex(text, wpx, hpx, bg, fg, size) {
+      return K.canvasTex(wpx, hpx, (ctx, W, H) => {
+        if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); }
+        let s = size; ctx.font = FONT.replace('160px', s + 'px');
+        while (ctx.measureText(text).width > W * 0.88 && s > 12) { s -= 2; ctx.font = FONT.replace('160px', s + 'px'); }
+        ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, W / 2, H / 2 + s * 0.05);
+      });
+    }
+    function plaque(parent, text, w, h, p, o = {}) {
+      const g = group(parent, p, o.ry || 0);
+      box(g, w, h, 0.06, o.frame || PAL.cream, [0, 0, 0], 0.03);
+      const PX = 320, tex = textTex(text, Math.round(w * PX), Math.round(h * PX), o.bg || PAL.cream, o.fg || PAL.dark, Math.round(h * PX * (o.k || 0.6)));
+      decal(g, w - 0.05, h - 0.05, 0.02, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), [0, 0, 0.032]);
+      return g;
+    }
+    const gable = (w, h, len, r = 0.1) => prism([[-w / 2, 0], [w / 2, 0], [0, h]], [r, r, r * 1.6], len, 0.05);
+    function windowPane(parent, w, h, p, rotY = 0, frame = PAL.cream) {
+      const g = group(parent, p, rotY);
+      box(g, w + 0.12, h + 0.12, 0.07, frame, [0, 0, 0], 0.03);
+      const m = lampPaint(); decal(g, w, h, 0.04, m, [0, 0, 0.04]); box(g, 0.035, h, 0.02, frame, [0, 0, 0.045], 0.008);
+      return m;
+    }
+    function peg(parent, color, hat, s = 1) {
+      const g = new THREE.Group(); parent.add(g); g.scale.setScalar(s);
+      const body = new THREE.LatheGeometry([[0, 0], [0.15, 0], [0.185, 0.04], [0.17, 0.3], [0.12, 0.43], [0, 0.46]].map(([x, y]) => new THREE.Vector2(x, y)), 20);
+      put(g, body, color); put(g, new THREE.SphereGeometry(0.15, 20, 14), PAL.skin, [0, 0.58, 0]);
+      if (hat === 'cap') { put(g, new THREE.SphereGeometry(0.158, 20, 10, 0, 7, 0, 1.25), color, [0, 0.6, 0]); box(g, 0.2, 0.03, 0.14, color, [0, 0.64, 0.15], 0.012); }
+      if (hat === 'helmet') put(g, new THREE.SphereGeometry(0.17, 20, 10, 0, 7, 0, 1.5), PAL.mustard, [0, 0.6, 0]);
+      if (hat === 'hair') put(g, new THREE.SphereGeometry(0.162, 20, 10, 0, 7, 0, 1.75), PAL.trunk, [0, 0.59, -0.012], [-0.35, 0, 0]);
+      if (hat === 'bob') put(g, new THREE.SphereGeometry(0.168, 20, 10, 0, 7, 0, 1.9), '#3b2a24', [0, 0.585, -0.02], [-0.25, 0, 0]);
+      return g;
+    }
+    function tree(parent, x, z, s, kind, y = 0) {
+      const g = group(parent, [x, y, z]); g.scale.setScalar(s);
+      put(g, new THREE.CylinderGeometry(0.06, 0.09, 0.6, 10), PAL.trunk, [0, 0.3, 0]);
+      if (kind === 'fir') put(g, new THREE.LatheGeometry([[0, 0.38], [0.4, 0.4], [0.5, 0.52], [0.47, 0.72], [0.3, 1.2], [0.1, 1.68], [0, 1.75]].map(([a, b]) => new THREE.Vector2(a, b)), 22), PAL.leaf[1]);
+      else {
+        put(g, new THREE.SphereGeometry(0.52, 24, 16), PAL.leaf[kind === 'pale' ? 2 : 0], [0, 0.98, 0]).scale.set(1, 0.92, 1);
+        put(g, new THREE.SphereGeometry(0.3, 20, 14), PAL.leaf[kind === 'pale' ? 2 : 0], [0.3, 0.74, 0.22]);
+      }
+      return g;
+    }
+    function sign(parent, word, number) {
+      const g = new THREE.Group(), flip = new THREE.Group(); parent.add(g); g.add(flip);
+      const PX = 380, SPACING = 0.05, m = document.createElement('canvas').getContext('2d'); m.font = FONT; m.letterSpacing = SPACING * 160 + 'px';
+      const capPx = m.measureText('H').actualBoundingBoxAscent, k = 0.3 * PX / capPx, textW = m.measureText(word).width * k / PX;
+      const bh = 0.62, coin = 0.4, bw = textW + coin * 2 + 0.34, tx = -bw / 2 + coin * 2 + 0.08;
+      const face = (bg, fg) => new THREE.MeshStandardMaterial({ roughness: 0.8, map: K.canvasTex(Math.round(bw * PX), Math.round(bh * PX), (ctx, W, Hh) => {
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, Hh); ctx.fillStyle = fg; ctx.font = FONT.replace('160px', 160 * k + 'px'); ctx.letterSpacing = SPACING * 160 * k + 'px'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(word, (tx + bw / 2) * PX, Hh / 2 + 0.15 * PX);
+      }) });
+      const disc = (bg, fg) => new THREE.MeshStandardMaterial({ roughness: 0.8, map: K.canvasTex(256, 256, (ctx) => {
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 256); ctx.fillStyle = fg; ctx.font = FONT.replace('160px', '190px'); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        const mm = ctx.measureText(String(number)); ctx.fillText(String(number), 128, 128 + mm.actualBoundingBoxAscent / 2);
+      }) });
+      box(flip, bw, bh, 0.1, PAL.cream, [0, 0, 0], 0.05);
+      put(flip, new THREE.CylinderGeometry(coin + 0.07, coin + 0.07, 0.16, 40), PAL.cream, [-bw / 2 + coin, 0, 0], [Math.PI / 2, 0, 0]);
+      for (const [side, bg, fg, cbg, cfg] of [[1, '#ece8df', '#7d8996', '#aab3bd', '#f4f1ea'], [-1, PAL.accent, '#fff6e6', '#fff6e6', PAL.accent]]) {
+        const s = new THREE.Group(); s.rotation.x = side > 0 ? 0 : Math.PI; flip.add(s);
+        decal(s, bw - 0.09, bh - 0.09, 0.03, face(bg, fg), [0, 0, 0.052]);
+        put(s, new THREE.CircleGeometry(coin, 40), disc(cbg, cfg), [-bw / 2 + coin, 0, 0.082], null, false);
+      }
+      const pole = put(g, new THREE.CylinderGeometry(0.05, 0.06, 1, 12), PAL.cream, [0, 0, -0.1]);
+      put(g, new THREE.CylinderGeometry(0.13, 0.15, 0.08, 16), PAL.slate, [0, 0.04, -0.1]);
+      return { g, flip, pole, setHeight(h) { flip.position.y = h; pole.scale.y = h; pole.position.y = h / 2; } };
+    }
+    function puffs(parent, count) {
+      const m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), paint(PAL.smoke, 0.95), count); m.castShadow = true; m.frustumCulled = false; parent.add(m);
+      return { mesh: m, count, set(i, at, age, o) {
+        const s = age <= 0 || age >= 1 ? 0 : o.size * K.smooth(0, 0.3, age) * (1 - K.smooth(0.55, 1, age)) * (0.7 + 0.5 * age);
+        K.place(m, i, [at[0] + (o.drift || 0) * age * age, at[1] + o.rise * age, at[2] + (o.driftZ || 0) * age], null, Math.max(s, 1e-4));
+      } };
+    }
+    const trap = (u, a, b) => { u = K.clamp(u); const v = 1 / (1 - a / 2 - b / 2); return u < a ? v * u * u / (2 * a) : u < 1 - b ? v * (u - a / 2) : 1 - v * (1 - u) * (1 - u) / (2 * b); };
+    const hop = (t, t0, len, from, to, height) => { const u = K.clamp((t - t0) / len), e = K.ease.inOut(u), land = t - t0 - len; return [from[0] + (to[0] - from[0]) * e, height * Math.sin(Math.PI * u), from[1] + (to[1] - from[1]) * e, land > 0 ? Math.exp(-land * 14) * Math.sin(land * 30) * 0.12 : 0]; };
+    const bump = (t, t0, len) => (t < t0 || t > t0 + len ? 0 : Math.sin(Math.PI * (t - t0) / len));
+    const wobble = (t, t0, amt = 0.25) => (t < t0 ? 0 : Math.exp(-(t - t0) * 5) * Math.sin((t - t0) * 22) * amt);
+    const blink = (t, t0) => (t < t0 ? 0 : t < t0 + 0.05 ? 0.7 : t < t0 + 0.1 ? 0.25 : 1);
+    function record(parent, r, label, bigHole = true) {
+      const g = new THREE.Group(); parent.add(g);
+      put(g, new THREE.CylinderGeometry(r, r, r * 0.09, 40), paint(PAL.vinyl, 0.35));
+      put(g, new THREE.CylinderGeometry(r * 0.78, r * 0.78, r * 0.092, 40), paint('#2a2d36', 0.3), [0, 0, 0], null, false);
+      put(g, new THREE.CylinderGeometry(r * 0.38, r * 0.38, r * 0.096, 32), typeof label === 'string' ? paint(label) : label);
+      put(g, new THREE.CylinderGeometry(r * (bigHole ? 0.15 : 0.04), r * (bigHole ? 0.15 : 0.04), r * 0.1, 20), PAL.dark);
+      return g;
+    }
+    const KIT = { THREE, K, PAL, FONT, mix, ring, loft, lip, prism, paint, lampPaint, put, box, decal, cyl, group, plinth, hitbox, textTex, plaque, gable, windowPane, peg, tree, record, trap, hop, bump, wobble, blink };
+
+    // ---------------------------------------------------------------- the style
+    return {
+      id: 'bell-tiny-diorama',
+      name: 'Tiny Diorama',
+      family: 'Spaces and journeys',
+      duration: 1e6,
+      fonts: [FONT],
+      render: { samples: 16, shutter: 0.5, tone: 'neutral', exposure: 1.0, bloom: 0.3, bloomThreshold: 1.05, vignette: 0.2, grain: 0.01, saturation: 1.08, contrast: 1.03, fov: 20, near: 1, far: 400, background: PAL.backdrop },
+
+      build(S) {
+        const { scene, camera } = S;
+        const G = () => window.G;
+        const picks = [];
+
+        // ---- light, paper and the painted shadow
+        K.env(S, { top: '#c4dcf2', horizon: '#f2e8da', bottom: '#9db39a', intensity: 0.4 });
+        const sun = K.sun(S, { pos: [-9 * Z, 13 * Z, 9 * Z], color: '#ffe3c0', power: 3.3, size: 10.5 * Z, soft: 1.3, mapSize: S.samples > 4 ? 4096 : 2048, far: 80 * Z });
+        const sky = K.skyLight(S, { color: '#bcd3ff', power: 0.95, size: 10.5 * Z, center: [0, 0, 0], mapSize: S.samples > 4 ? 2048 : 1024, dist: 30 * Z });
+        const paper = new THREE.MeshBasicMaterial({ color: PAL.backdrop }); put(scene, new THREE.PlaneGeometry(400, 400), paper, [0, FLOOR, 0], [-Math.PI / 2, 0, 0], false);
+        const SH = TILE_R * 2 + 8;
+        put(scene, new THREE.PlaneGeometry(SH, SH), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: K.canvasTex(512, 512, (ctx, W) => {
+          ctx.filter = 'blur(28px)'; ctx.fillStyle = 'rgba(38,62,92,0.5)'; ctx.beginPath(); ctx.arc(W / 2, W / 2, W * TILE_R / SH, 0, 7); ctx.fill();
+        }) }), [1.6, FLOOR + 0.02, -1.0], [-Math.PI / 2, 0, 0], false);
+
+        // ---- the tile: grass cap and a cut side of soil, clay and rock
+        const world = new THREE.Group(); scene.add(world);
+        const land = new THREE.Group(); world.add(land);
+        const rr = K.rng(7);
+        const grass = K.canvasTex(1024, 1024, (ctx, W) => {
+          ctx.fillStyle = PAL.grass; ctx.fillRect(0, 0, W, W);
+          for (let i = 0; i < 90; i++) { const x = rr.range(0, W), y = rr.range(0, W), s = rr.range(60, 190), c = rr.chance(0.5) ? '255,246,190' : '60,120,70'; for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) { const gr = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, s); gr.addColorStop(0, `rgba(${c},0.11)`); gr.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gr; ctx.fillRect(x + ox - s, y + oy - s, 2 * s, 2 * s); } }
+          for (let i = 0; i < 26000; i++) { ctx.fillStyle = rr.chance(0.5) ? 'rgba(255,255,210,0.10)' : 'rgba(40,90,50,0.10)'; ctx.fillRect(rr.range(0, W), rr.range(0, W), 2, 2); }
+        }, { repeat: [1 / 5, 1 / 5] });
+        const grassSheen = { roughness: 0.95, sheen: 0.6, sheenRoughness: 0.7, sheenColor: new THREE.Color('#e8f5b0') };
+        const grassMat = new THREE.MeshPhysicalMaterial(Object.assign({ map: grass }, grassSheen));
+        const D = TILE_R * 2;
+        const cap = put(land, loft(ring(D + 0.18, D + 0.18, TILE_R + 0.09, 24), [...lip(0.11, 0), [0, -0.19, Math.PI / 2], [0.1, -0.27, Math.PI]]), [grassMat, grassMat]);
+        cap.material = [new THREE.MeshPhysicalMaterial(Object.assign({ color: PAL.grass }, grassSheen)), grassMat];
+        const HH = 1.8, strata = K.canvasTex(2048, 512, (ctx, W, Hh) => {
+          const wave = (base, amp, k, ph) => (x) => base + amp * Math.sin(x / W * Math.PI * 2 * k + ph) + amp * 0.5 * Math.sin(x / W * Math.PI * 2 * (k * 2 + 1) + ph * 2.3);
+          const band = (top, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, Hh); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, top(x)); ctx.lineTo(W, Hh); ctx.fill(); };
+          ctx.fillStyle = PAL.earth[0]; ctx.fillRect(0, 0, W, Hh);
+          band(wave(44, 7, 5, 0.4), PAL.earth[1]); band(wave(170, 14, 3, 1.9), PAL.earth[2]); band(wave(292, 16, 2, 4.0), PAL.earth[3]);
+          const blob = (x, y, a, b, rot, color) => { for (const ox of [-W, 0, W]) { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x + ox, y, a, b, rot, 0, 7); ctx.fill(); } };
+          for (let i = 0; i < 6; i++) { ctx.strokeStyle = 'rgba(255,240,205,0.28)'; ctx.lineWidth = 5; ctx.beginPath(); const f = wave(194 + i * 15, 12, 3, 1.9 + i * 0.25); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, f(x)); ctx.stroke(); }
+          for (let i = 0; i < 46; i++) blob(rr.range(0, W), rr.range(66, 160), rr.range(7, 20), rr.range(5, 12), rr.range(-0.5, 0.5), rr.pick(['#d7c4a6', '#a88a70', '#6f4c3b']));
+          for (let i = 0; i < 30; i++) blob(rr.range(0, W), rr.range(322, 500), rr.range(24, 70), rr.range(10, 24), rr.range(-0.3, 0.3), rr.pick(['#8b8e9d', '#6e7181', '#73768a']));
+          for (let i = 0; i < 40; i++) { const x = rr.range(0, W); ctx.strokeStyle = 'rgba(60,40,30,0.5)'; ctx.lineWidth = rr.range(2, 4); ctx.beginPath(); ctx.moveTo(x, 0); ctx.quadraticCurveTo(x + rr.range(-18, 18), 30, x + rr.range(-26, 26), rr.range(40, 90)); ctx.stroke(); }
+        }, { repeat: [3 * Z, 1] });
+        put(land, loft(ring(D, D, TILE_R, 24), [[0, -0.19, Math.PI / 2], [0, -1.32, Math.PI / 2], [0.07, -1.52], [0.3, -1.76], [0.62, -1.9], [0.95, -HH - 0.19]], false), new THREE.MeshStandardMaterial({ map: strata, roughness: 0.9 }));
+        put(land, loft(ring(D - 1.9, D - 1.9, TILE_R - 0.95, 24), [[0, -HH - 0.17, 0]]), PAL.earth[3]);
+        { const loop = ring(D, D, TILE_R, 24), stones = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), paint('#ffffff', 0.9), Math.round(40 * Z)); stones.castShadow = stones.receiveShadow = true; land.add(stones);
+          for (let i = 0; i < stones.count; i++) {
+            const at = rr.range(0, loop.around), j = Math.max(1, loop.findIndex((q) => q.u >= at)), a = loop[j - 1], b = loop[j], f = (at - a.u) / (b.u - a.u || 1), p = { x: K.lerp(a.x, b.x, f), z: K.lerp(a.z, b.z, f), nx: b.nx, nz: b.nz }, y = rr.range(-0.45, -1.25), s = rr.range(0.05, 0.11);
+            K.place(stones, i, [p.x - p.nx * s * 0.25, y, p.z - p.nz * s * 0.25], [rr.range(0, 3), rr.range(0, 3), 0], [s * rr.range(1, 1.7), s * rr.range(0.6, 1), s]);
+            stones.setColorAt(i, new THREE.Color(y > -1.0 ? rr.pick(PAL.stone) : PAL.stone[2]));
+          } }
+
+        // ---- the ring road
+        const roadTex = K.canvasTex(256, 128, (ctx, W, H) => { ctx.fillStyle = PAL.road; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#f3ead8'; ctx.fillRect(40, H / 2 - 5, 120, 10); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(0, 12, W, 5); ctx.fillRect(0, H - 17, W, 5); });
+        roadTex.wrapS = THREE.RepeatWrapping;
+        { const n = Math.round(288 * Z), pos = [], uv = [], idx = [], len = 2 * Math.PI * ROAD_R, cross = [[-ROAD_W / 2, 0, 0], [-ROAD_W / 2 + 0.05, 0.05, 0.06], [ROAD_W / 2 - 0.05, 0.05, 0.94], [ROAD_W / 2, 0, 1]];
+          for (let i = 0; i <= n; i++) {
+            const a = i / n * Math.PI * 2;
+            for (const [o, y, v] of cross) { pos.push((ROAD_R + o) * Math.sin(a), y, (ROAD_R + o) * Math.cos(a)); uv.push(i / n * len / 0.8, v); }
+            if (i < n) for (let k = 0; k < 3; k++) { const a0 = i * 4 + k; idx.push(a0, a0 + 1, a0 + 4, a0 + 1, a0 + 5, a0 + 4); }
+          }
+          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+          put(land, g, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.9 }), [0, 0, 0], null, false); }
+
+        // ---- the hub: a giant 45 lying in the middle of town, slowly playing
+        const hub = group(land, [0, 0, 0]);
+        const hubDisc = group(hub, [0, 0.1, 0]);
+        { const grooves = K.canvasTex(1024, 1024, (ctx, W) => {
+            ctx.fillStyle = PAL.vinyl; ctx.fillRect(0, 0, W, W);
+            for (let r = 60; r < W / 2; r += 7) { ctx.strokeStyle = `rgba(255,255,255,${0.035 + 0.03 * K.hash(r)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W / 2, W / 2, r, 0, 7); ctx.stroke(); }
+            const gr = ctx.createLinearGradient(0, 0, W, W); gr.addColorStop(0.35, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.14)'); gr.addColorStop(0.65, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, W);
+          });
+          put(hub, loft(ring(4.5, 4.5, 2.25, 16), [...lip(0.05, 0.1), [0, 0, Math.PI / 2]]), PAL.stone[1]);
+          put(hubDisc, new THREE.CylinderGeometry(2.0, 2.0, 0.1, 64), [paint(PAL.vinyl, 0.35), new THREE.MeshStandardMaterial({ map: grooves, roughness: 0.32 }), paint(PAL.vinyl, 0.35)], [0, 0.05, 0]);
+          put(hubDisc, new THREE.CylinderGeometry(0.78, 0.78, 0.12, 48), [paint(PAL.mustard), new THREE.MeshStandardMaterial({ roughness: 0.8, map: K.canvasTex(512, 512, (ctx, W) => {
+            ctx.fillStyle = PAL.mustard; ctx.fillRect(0, 0, W, W); ctx.fillStyle = PAL.dark; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = FONT.replace('160px', '58px'); ctx.fillText(HUB[0], W / 2, W * 0.22); ctx.fillText(HUB[1], W / 2, W * 0.79);
+            ctx.font = FONT.replace('160px', '34px'); ctx.fillText(HUB[2] || '', W * 0.2, W / 2); ctx.fillText(HUB[3] || '', W * 0.8, W / 2);
+          }) }), paint(PAL.mustard)], [0, 0.06, 0]);
+          put(hubDisc, new THREE.CylinderGeometry(0.3, 0.3, 0.13, 32), PAL.dark, [0, 0.06, 0]);
+          const arm = group(hub, [1.55, 0.1, -1.3], -0.5);
+          cyl(arm, 0.16, 0.2, 0.3, PAL.chrome, [0, 0.15, 0]); box(arm, 0.08, 0.07, 1.65, PAL.chrome, [0, 0.34, 0.78], 0.03); box(arm, 0.16, 0.08, 0.24, PAL.slate, [0, 0.3, 1.62], 0.03); }
+
+        // ---- the stops: one frame per game, x to the right, z out toward the road, y up
+        const smoke = puffs(land, 40);
+        const chimneys = [];
+        const carLocal = [ROAD_R * Math.sin(PARK), 1.0, ROAD_R * Math.cos(PARK) - STOP_R];
+        const stops = games.map((game, k) => {
+          const sg = group(land, [STOP_R * Math.sin(k * STEP), 0, STOP_R * Math.cos(k * STEP)], k * STEP);
+          const prefix = 's' + game.slide + '-';
+          const W = Object.assign({}, KIT, {
+            stop: k, carLocal,
+            pickable(obj, id) { obj.userData.pick = { stop: k, id }; picks.push(obj); return obj; },
+            chimney(at, o = {}) { chimneys.push({ stop: k, at, size: o.size || 0.2, rise: o.rise || 1.1, drift: o.drift || 0.3 }); },
+            hover: (id) => { const h = G().hover; return h && h.stop === k && h.id === id ? 1 : 0; },
+            active: (q) => (G().cur === prefix + q ? 1 : 0),
+            dusk: (t) => (G().dusk == null ? 0 : K.seg(t, G().dusk, G().dusk + 3)),
+          });
+          const update = game.build(sg, W);
+          const A = (q) => G().ans[prefix + q], Dr = (q) => G().draft[prefix + q];
+          return { sg, game, update: (t) => update && update(t, A, Dr) };
+        });
+
+        // ---- the signs: one per stop, flipping to the accent colour when its stop is done
+        const SIGN_H = 2.35, signs = stops.map((s, k) => { const o = sign(s.sg, s.game.word, k + 1); o.g.position.set(0, 0, -1.5); o.setHeight(SIGN_H); return o; });
+
+        // ---- the land in between: trees, bushes, lamps, flowers; empty slots become a little park with a pond
+        const lamps = [];
+        for (let k = 0; k < SLOTS; k++) {
+          const a = k * STEP + STEP / 2;
+          if (N >= 4 || k < N) tree(land, (STOP_R - 1.25) * Math.sin(a), (STOP_R - 1.25) * Math.cos(a), 0.85, k % 2 ? 'fir' : 'round');
+          tree(land, (TILE_R - 0.6) * Math.sin(a + 0.12), (TILE_R - 0.6) * Math.cos(a + 0.12), 0.95, ['round', 'fir', 'pale'][k % 3]);
+          tree(land, (TILE_R - 0.55) * Math.sin(a - 0.3 / Z), (TILE_R - 0.55) * Math.cos(a - 0.3 / Z), 0.75, ['pale', 'round', 'fir'][k % 3]);
+          const la = a + 0.22 / Z, L = group(land, [(ROAD_R + 0.9) * Math.sin(la), 0, (ROAD_R + 0.9) * Math.cos(la)]);
+          cyl(L, 0.035, 0.05, 1.1, PAL.slate, [0, 0.55, 0]); cyl(L, 0.09, 0.06, 0.06, PAL.slate, [0, 1.12, 0]);
+          const bulb = lampPaint('#fff4dd', PAL.lampGlow); put(L, new THREE.SphereGeometry(0.11, 16, 12), bulb, [0, 1.25, 0]); lamps.push(bulb);
+          for (const [dr, da, s] of [[TILE_R - 0.45, 0.42 / Z, 0.3], [TILE_R - 0.65, -0.6 / Z, 0.26], [STOP_R - 1.6, 0.4, 0.22]]) put(land, new THREE.SphereGeometry(1, 18, 12), PAL.leaf[k % 3 === 1 ? 2 : 0], [dr * Math.sin(a + da), s * 0.55, dr * Math.cos(a + da)]).scale.set(s * 1.25, s, s * 1.1);
+        }
+        for (let k = N; k < SLOTS; k++) {   // a park in each empty slot
+          const a = k * STEP, pk = group(land, [STOP_R * Math.sin(a), 0, STOP_R * Math.cos(a)], a);
+          put(pk, loft(ring(2.4, 1.5, 0.74), [...lip(0.04, 0.05), [0, 0, Math.PI / 2]]), PAL.stone[1], [0, 0, 0]);
+          put(pk, loft(ring(2.14, 1.24, 0.61), [[0, 0.062, 0]]), new THREE.MeshStandardMaterial({ color: PAL.water, roughness: 0.3 }), [0, 0, 0], null, false);
+          tree(pk, -1.6, -0.6, 1.0, 'round'); tree(pk, 1.7, -0.4, 1.1, 'fir'); tree(pk, 1.3, 1.0, 0.8, 'pale');
+          const bench = group(pk, [-1.5, 0, 0.9], 0.3); box(bench, 0.85, 0.06, 0.28, PAL.kraft, [0, 0.24, 0], 0.025); box(bench, 0.85, 0.2, 0.06, PAL.kraft, [0, 0.42, -0.13], 0.025); for (const x of [-0.32, 0.32]) box(bench, 0.07, 0.24, 0.26, PAL.slate, [x, 0.12, 0], 0.02);
+        }
+        const lampLights = [0, 1, 2].map((i) => { const k = Math.floor(i * SLOTS / 3), a = k * STEP + STEP / 2 + 0.22 / Z, l = new THREE.PointLight(PAL.lampGlow, 0, 5, 2); l.position.set((ROAD_R + 0.9) * Math.sin(a), 1.25, (ROAD_R + 0.9) * Math.cos(a)); land.add(l); return l; });
+        { const C = SLOTS * 2, flowers = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), paint('#ffffff', 0.8), C * 6), fr = K.rng(21); flowers.castShadow = flowers.receiveShadow = true; land.add(flowers);
+          for (let c = 0; c < C; c++) { const a = c * Math.PI * 2 / C + 0.25, dr = c % 2 ? TILE_R - 0.5 : STOP_R - 1.55; for (let i = 0; i < 6; i++) { const b = fr.range(0, 6.3), d = fr.range(0.05, 0.32), s = fr.range(0.035, 0.055); K.place(flowers, c * 6 + i, [dr * Math.sin(a) + Math.cos(b) * d, s * 0.7, dr * Math.cos(a) + Math.sin(b) * d], null, [s, s * 0.7, s]); flowers.setColorAt(c * 6 + i, new THREE.Color(fr.pick(['#fff7ea', '#fff7ea', PAL.mustard, '#f7c9c0']))); } } }
+
+        // ---- the car: a two-tone 1950s coupe with tail fins, whitewalls and a 45 on the roof rack
+        const car = (() => {
+          const g = new THREE.Group(), body = new THREE.Group(); land.add(g); g.add(body);
+          const glass = paint(PAL.glass, 0.6);
+          put(body, prism([[-1.04, 0.2], [1.0, 0.2], [1.06, 0.38], [0.98, 0.5], [0.42, 0.53], [0.2, 0.8], [-0.36, 0.8], [-0.56, 0.55], [-0.86, 0.56], [-1.06, 0.7], [-1.12, 0.42]], [0.08, 0.08, 0.06, 0.1, 0.06, 0.12, 0.1, 0.06, 0.05, 0.04, 0.08], 0.84, 0.06), PAL.accent);
+          box(body, 0.58, 0.05, 0.78, PAL.cream, [-0.08, 0.81, 0], 0.02);
+          const nf = new THREE.Vector3(0.29, 0.22, 0).normalize(), ws = decal(body, 0.62, 0.3, 0.06, glass, [0.31 + nf.x * 0.012, 0.665 + nf.y * 0.012, 0]); ws.lookAt(ws.position.clone().add(nf));
+          const nb = new THREE.Vector3(-0.27, 0.2, 0).normalize(), rw = decal(body, 0.6, 0.26, 0.06, glass, [-0.46 + nb.x * 0.012, 0.675 + nb.y * 0.012, 0]); rw.lookAt(rw.position.clone().add(nb));
+          for (const s of [1, -1]) {
+            const rot = [0, s > 0 ? 0 : Math.PI, 0];
+            decal(body, 0.3, 0.22, 0.05, glass, [0.06, 0.66, s * 0.422], rot); decal(body, 0.22, 0.2, 0.05, glass, [-0.27, 0.66, s * 0.422], rot);
+            decal(body, 1.9, 0.07, 0.03, PAL.cream, [-0.05, 0.4, s * 0.422], rot);
+            put(body, new THREE.CircleGeometry(0.04, 12), lampPaint('#7a1f1f', '#ff4a3a'), [-1.09, 0.6, s * 0.3], [0, -Math.PI / 2, 0], false);
+          }
+          box(body, 0.08, 0.1, 0.88, PAL.chrome, [1.04, 0.27, 0], 0.03); box(body, 0.08, 0.1, 0.88, PAL.chrome, [-1.1, 0.3, 0], 0.03);
+          const lampsC = lampPaint('#fff3d6', '#fff0c8'); for (const s of [1, -1]) put(body, new THREE.CylinderGeometry(0.07, 0.07, 0.04, 16), lampsC, [1.05, 0.42, s * 0.28], [0, 0, Math.PI / 2]);
+          const rack = group(body, [-0.08, 0.83, 0]); box(rack, 0.08, 0.1, 0.1, PAL.chrome, [-0.15, 0.05, 0], 0.02); box(rack, 0.08, 0.1, 0.1, PAL.chrome, [0.15, 0.05, 0], 0.02);
+          const disc = record(rack, 0.3, PAL.mustard); disc.rotation.x = Math.PI / 2; disc.position.set(0, 0.34, 0);
+          const wheels = [];
+          for (const [x, z] of [[0.6, 0.38], [0.6, -0.38], [-0.62, 0.38], [-0.62, -0.38]]) {
+            const w = group(g, [x, 0.2, z]); wheels.push(w);
+            put(w, new THREE.CylinderGeometry(0.2, 0.2, 0.16, 24), PAL.dark, [0, 0, 0], [Math.PI / 2, 0, 0]);
+            put(w, new THREE.CylinderGeometry(0.14, 0.14, 0.17, 24), '#f4f1ea', [0, 0, 0], [Math.PI / 2, 0, 0]);
+            put(w, new THREE.CylinderGeometry(0.08, 0.08, 0.18, 16), PAL.chrome, [0, 0, 0], [Math.PI / 2, 0, 0]);
+            put(w, new THREE.CylinderGeometry(0.024, 0.024, 0.19, 8), PAL.dark, [0.045, 0, 0], [Math.PI / 2, 0, 0]);
+          }
+          return { g, body, wheels, lamps: lampsC, disc };
+        })();
+
+        // ---- where things are at time t
+        const carDist = (t) => { const g = G(); let u = 0; if (g.leave != null) u = trap(K.seg(t, g.leave, g.leave + TRAVEL), 0.28, 0.32); return ((g.at + u) * STEP + PARK) * ROAD_R; };
+        const turn = (t) => {
+          const g = G(), sway = 0.03 * Math.sin(t * 0.33), idle = 0.5 + 0.12 * Math.sin(t * 0.12);
+          if (g.start == null) return idle + sway;
+          let a = -g.at * STEP;
+          if (g.leave != null) a = -(g.at + K.ease.inOut(K.seg(t, g.leave + 0.2, g.leave + TRAVEL + 0.15))) * STEP;
+          if (g.dusk != null) a -= 0.55 * K.ease.inOut(K.seg(t, g.dusk + 0.5, g.dusk + 9));
+          return a + idle * (1 - K.ease.inOut(K.seg(t, g.start, g.start + 2.8))) + sway;
+        };
+        const toWorld = (p, th) => [p[0] * Math.cos(th) + p[2] * Math.sin(th), p[1], -p[0] * Math.sin(th) + p[2] * Math.cos(th)];
+        const POSE = {
+          over: { az: -8, el: 34, dist: 41 * Z, aim: [0.2, -0.6, 0.7] },
+          stop: { az: 0, el: 30, dist: 15.8, aim: [-0.4, 0.95, STOP_R] },
+          road: { az: 0, el: 31, dist: 22, aim: [-0.6, 0.7, STOP_R + 0.4] },
+          fin: { az: 6, el: 33, dist: 44 * Z, aim: [0.3, -0.5, 0.8] },
+        };
+        const mixPose = (a, b, k) => ({ az: K.lerp(a.az, b.az, k), el: K.lerp(a.el, b.el, k), dist: K.lerp(a.dist, b.dist, k), aim: mix(a.aim, b.aim, k) });
+        const pose = (t) => {
+          const g = G();
+          let p = mixPose(POSE.over, { ...POSE.over, az: POSE.over.az + 4 }, 0.5 + 0.5 * Math.sin(t * 0.1));
+          if (g.start != null) p = mixPose(p, POSE.stop, K.ease.inOut(K.seg(t, g.start, g.start + 2.8)));
+          if (g.leave != null) p = mixPose(p, POSE.road, Math.sin(Math.PI * K.seg(t, g.leave, g.leave + TRAVEL)));
+          if (g.dusk != null) p = mixPose(p, POSE.fin, K.ease.inOut(K.seg(t, g.dusk + 0.4, g.dusk + 4.5)));
+          return p;
+        };
+        const sunCol = new THREE.Color(), cA = new THREE.Color('#ffe6c6'), cB = new THREE.Color('#ffbf8a'), skyA = new THREE.Color('#bcd3ff'), skyB = new THREE.Color('#9fb0f0'), paperA = new THREE.Color(PAL.backdrop), paperB = new THREE.Color(PAL.evening);
+
+        // a light tilt-shift for live play (few samples): blur grows away from the band the lens would keep sharp
+        const tilt = S.addFilter(`uniform float band, amount;
+          void main(){ vec3 c = texture2D(tex, vUv).rgb; float d = abs(vUv.y - band); float r = amount * smoothstep(0.07, 0.42, d);
+            if (r > 0.25) { vec3 s = c; for (int i = 0; i < 16; i++) { float a = float(i) * 2.39996; float rr = r * sqrt((float(i) + 0.5) / 16.0); s += texture2D(tex, vUv + vec2(cos(a), sin(a)) * rr / res).rgb; } c = s / 17.0; }
+            gl_FragColor = vec4(c, 1.0); }`, { band: { value: 0.5 }, amount: { value: 0 } });
+        const _p = new THREE.Vector3();
+
+        return {
+          picks, TRAVEL,
+          setLiveTilt(px) { tilt.uniforms.amount.value = px; },
+          update(t) {
+            const g = G(), th = turn(t); world.rotation.y = th;
+            hubDisc.rotation.y = -t * 0.35;
+            const dusk = g.dusk == null ? 0 : K.seg(t, g.dusk, g.dusk + 3.5, K.ease.inOut);
+            sun.position.set((-9 - 2 * dusk) * Z, (13 - 4 * dusk) * Z, 9 * Z); sun.intensity = 3.3 - 0.6 * dusk; sun.color.copy(sunCol.copy(cA).lerp(cB, dusk));
+            sky.intensity = 0.95 - 0.25 * dusk; sky.color.copy(sunCol.copy(skyA).lerp(skyB, dusk)); paper.color.copy(paperA).lerp(paperB, dusk);
+            lamps.forEach((b, i) => { b.emissiveIntensity = 5 * blink(t, g.dusk == null ? Infinity : g.dusk + 0.8 + i * 0.12); });
+            lampLights.forEach((l, i) => { l.intensity = 3 * blink(t, g.dusk == null ? Infinity : g.dusk + 0.8 + i * 0.24); });
+
+            // the car on the ring road, with weight: it squats away, noses down when it brakes, leans in the bend
+            const d = carDist(t), phi = d / ROAD_R, w = 0.14, acc = (carDist(t + w) - 2 * d + carDist(t - w)) / (w * w), speed = (carDist(t + 0.02) - carDist(t - 0.02)) / 0.04;
+            car.g.position.set(ROAD_R * Math.sin(phi), 0.05, ROAD_R * Math.cos(phi)); car.g.rotation.y = phi;
+            car.body.position.y = Math.abs(Math.sin(d * 5.3)) * 0.008 * K.clamp(speed);
+            car.body.rotation.set(K.clamp(-speed * speed / ROAD_R * 0.02, -0.06, 0.06), 0, K.clamp(acc * 0.011, -0.08, 0.08));
+            car.wheels.forEach((wh) => { wh.rotation.z = -d / 0.2; });
+            car.disc.rotation.y = -d / 0.3;
+            car.lamps.emissiveIntensity = 2.4 * (g.leave != null ? K.seg(t, g.leave - 0.15, g.leave) : 0) + 2.4 * dusk;
+
+            stops.forEach((s) => s.update(t));
+
+            // smoke from the chimneys, and exhaust puffs as the car pulls away
+            let n = 0;
+            chimneys.forEach((c, j) => { const a = c.stop * STEP, lp = [STOP_R * Math.sin(a) + c.at[0] * Math.cos(a) + c.at[2] * Math.sin(a), c.at[1], STOP_R * Math.cos(a) - c.at[0] * Math.sin(a) + c.at[2] * Math.cos(a)];
+              for (let i = 0; i < 5 && n < smoke.count; i++, n++) smoke.set(n, lp, ((t + 10 + j * 0.7) / 2.3 + i / 5) % 1, { size: c.size, rise: c.rise, drift: c.drift }); });
+            for (let i = 0; n < smoke.count; i++, n++) {
+              const t0 = g.leave == null || i > 9 ? -99 : g.leave + 0.05 + i * 0.12, e = carDist(t0) / ROAD_R;
+              smoke.set(n, [ROAD_R * Math.sin(e) - Math.cos(e) * 1.1, 0.25, ROAD_R * Math.cos(e) + Math.sin(e) * 1.1], (t - t0) / 0.7, { size: 0.13, rise: 0.35, drift: 0 });
+            }
+            smoke.mesh.instanceMatrix.needsUpdate = true;
+
+            // camera and lens: the sharp band sits on the stop at the front, or on the car while it drives
+            const P = pose(t), cp = [P.aim[0] + P.dist * Math.sin(P.az * D2R) * Math.cos(P.el * D2R), P.aim[1] + P.dist * Math.sin(P.el * D2R), P.aim[2] + P.dist * Math.cos(P.az * D2R) * Math.cos(P.el * D2R)];
+            K.look(camera, cp, P.aim);
+            const driving = g.leave != null ? Math.sin(Math.PI * K.seg(t, g.leave, g.leave + TRAVEL)) : 0;
+            const subj = g.start == null || g.dusk != null ? [0, 0.4, 1.5] : mix([0, 0.5, STOP_R + 0.55], toWorld([ROAD_R * Math.sin(phi), 0.5, ROAD_R * Math.cos(phi)], th), driving * 0.6);
+            const over = g.start == null ? 1 : g.dusk != null ? K.seg(t, g.dusk + 0.4, g.dusk + 4.5) : 1 - K.seg(t, g.start, g.start + 2.8);
+            K.focus(camera, subj, K.lerp(0.2, 0.4, over));
+            camera.updateMatrixWorld(); _p.set(subj[0], subj[1], subj[2]).project(camera); tilt.uniforms.band.value = 0.5 + 0.5 * _p.y;
+
+            // the signs face the lens and flip when their stop is done
+            signs.forEach((s, k) => {
+              const lp = s.g.getWorldPosition(_p), f = g.done[k] == null ? -1 : t - g.done[k];
+              s.g.rotation.y = Math.atan2(cp[0] - lp.x, cp[2] - lp.z) - th - k * STEP;
+              s.flip.rotation.x = -0.3 + Math.PI * (f > 0 ? K.spring(f, 2.0, 0.5) : 0);
+              s.flip.position.y = SIGN_H + (f > 0 ? Math.exp(-f * 7) * Math.sin(f * 14) * 0.16 : 0);
+            });
+          },
+        };
+      },
+    };
+  };
+})();
+
+});</script>
+<script>(window.__parts = window.__parts || []).push(function () {
+// Slide 4 "Baroque: Drama, Detail & Decoration" -- Drama at the Palace.
+// A cream-and-gold palace with a golden dome at the back; a harpsichord, a cello, a violin and a recorder in the middle;
+// three volume shapes at the front (steps, a smooth hill, a flat line). A sound ball hops along the steps and every step
+// is a sudden jump in volume (terraced dynamics); the harpsichord and the cello play a steady bass line that rings out
+// across the ground (basso continuo); the palace doors swing open, a singer steps out and sings, and L'ORFEO 1607 appears
+// over the door (opera is born).
+{
+  const SHAPES = [{ id: 'hill', label: 'Smooth hill' }, { id: 'steps', label: 'Steps' }, { id: 'flat', label: 'Flat line' }];
+  const INSTS = [{ id: 'hpsi', label: 'Harpsichord' }, { id: 'cello', label: 'Cello' }, { id: 'violin', label: 'Violin' }, { id: 'rec', label: 'Recorder' }];
+  const LEVEL = [0.1, 0.2, 0.32, 0.2, 0.1];               // q1: the five steps, soft, louder, loud, softer, soft
+  const LAND = (a, i) => a.t + 0.55 + i * 0.34;           // q1: when the sound ball lands on step i
+  const BASS = (a, j) => a.t + 0.45 + j * 0.32;           // q2: the eight steady bass notes
+  const OPEN = (a) => a.t + 0.3;                          // q3: when the palace doors start to open
+  const SING = (a) => a.t + 1.45;                         // q3: when the singer starts to sing
+
+  BELL.game({
+    slide: 4,
+    word: 'BAROQUE',
+    title: 'Drama at the Palace',
+    from: 'Baroque: Drama, Detail & Decoration',
+    questions: [
+      { id: 'q1', kind: 'choose', prompt: 'Which shape shows this Baroque trait? Tap it.', item: { text: 'Terraced dynamics: volume jumps suddenly between loud and soft' }, options: SHAPES, answer: 'steps', pick: 'shape', explain: 'Steps: in terraced dynamics the volume jumps suddenly between loud and soft, like steps on a staircase.' },
+      { id: 'q2', kind: 'pick', count: 2, prompt: 'Basso continuo is a steady bass line that supports the music from start to finish. Pick the 2 instruments that often play it.', options: INSTS, answer: ['hpsi', 'cello'], pick: 'inst', explain: 'Harpsichord + cello: together they play the basso continuo, the steady bass line under Baroque music.' },
+      { id: 'q3', kind: 'choose', prompt: 'Monteverdi’s L’Orfeo (1607) is one of the earliest of its kind still performed today. What kind of work is it?', options: [{ id: 'opera', label: 'An opera' }, { id: 'sym', label: 'A symphony' }, { id: 'sq', label: 'A string quartet' }, { id: 'motet', label: 'A motet' }], answer: 'opera', explain: 'An opera! Opera was born in the Baroque era, and L’Orfeo (1607) is one of the earliest still performed today.' },
+    ],
+
+    build(sg, W) {
+      const { THREE, PAL, K } = W;
+      const GOLD = '#e2b04a', WALL = '#f4e6cb', CASE = '#9b4f1c', WOOD = '#b8743d', DARK = '#5a2e17', STRING = '#f6ebd8';
+
+      // ---- the palace at the back: cream walls, a gold cornice, a centre bay with a pediment, a dome, double doors
+      const PX = 0.95, PZ = -0.85, FRONT = PZ + 0.38, BAY = FRONT + 0.06;
+      W.plinth(sg, 1.85, 1.15, [PX, 0, PZ + 0.08]);
+      W.box(sg, 1.66, 0.8, 0.76, WALL, [PX, 0.52, PZ], 0.05);
+      W.box(sg, 1.76, 0.08, 0.84, GOLD, [PX, 0.95, PZ], 0.03);
+      W.box(sg, 0.62, 0.84, 0.12, WALL, [PX, 0.54, BAY - 0.03], 0.03);
+      W.put(sg, W.gable(0.74, 0.26, 0.16), GOLD, [PX, 0.99, BAY - 0.03]);
+      W.cyl(sg, 0.27, 0.29, 0.16, WALL, [PX, 1.06, PZ - 0.05], null, 28);
+      W.put(sg, new THREE.SphereGeometry(0.28, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), GOLD, [PX, 1.13, PZ - 0.05]);
+      W.put(sg, new THREE.SphereGeometry(0.05, 14, 10), GOLD, [PX, 1.45, PZ - 0.05]);
+      for (const x of [-0.8, 0.8]) W.put(sg, new THREE.SphereGeometry(0.065, 14, 10), GOLD, [PX + x, 1.05, FRONT - 0.02]);
+      const windows = [-0.56, 0.56].map((x) => W.windowPane(sg, 0.2, 0.36, [PX + x, 0.55, FRONT + 0.005], 0, GOLD));
+      const glow = W.lampPaint('#3a2418', '#ffcf7a');
+      W.decal(sg, 0.36, 0.5, 0.04, glow, [PX, 0.38, BAY + 0.004]);
+      W.box(sg, 0.46, 0.06, 0.06, GOLD, [PX, 0.66, BAY + 0.02], 0.02);
+      const doors = [-1, 1].map((s) => {
+        const g = W.group(sg, [PX + s * 0.18, 0.38, BAY + 0.02]);
+        W.box(g, 0.175, 0.5, 0.03, '#7a3b16', [-s * 0.0885, 0, 0], 0.01);
+        W.box(g, 0.12, 0.36, 0.01, GOLD, [-s * 0.0885, 0, 0.018], 0.005);
+        W.put(g, new THREE.SphereGeometry(0.016, 10, 8), GOLD, [-s * 0.15, 0, 0.03]);
+        return { g, s };
+      });
+      // the singer who steps out of the doors (q3), and the notes that rise while she sings
+      const singer = W.group(sg, [PX, 0.12, BAY]);
+      W.peg(singer, '#b0263f', 'bob', 0.85);
+      const notes = [0, 1, 2, 3].map(() => { const m = W.put(sg, new THREE.SphereGeometry(0.05, 14, 10), W.lampPaint(PAL.mustard, '#ffc56e'), [0, 0, 0], null, false); m.material.emissiveIntensity = 0.8; m.visible = false; return m; });
+      const orfeo = W.group(sg, [PX, 1.2, BAY + 0.16]);
+      W.plaque(orfeo, "L'ORFEO 1607", 1.02, 0.28, [0, 0, 0], { bg: '#b0263f', fg: '#fff6e6', frame: GOLD, k: 0.6 });
+
+      // ---- a little garden at the back left (under the question card): a fountain and two clipped trees
+      W.cyl(sg, 0.42, 0.45, 0.14, PAL.stone[1], [-1.2, 0.07, -0.95], null, 28);
+      W.cyl(sg, 0.36, 0.36, 0.02, PAL.water, [-1.2, 0.14, -0.95], null, 28);
+      W.cyl(sg, 0.05, 0.07, 0.34, PAL.stone[1], [-1.2, 0.3, -0.95]);
+      W.put(sg, new THREE.SphereGeometry(0.06, 14, 10), GOLD, [-1.2, 0.5, -0.95]);
+      W.tree(sg, -1.85, -0.45, 0.42, 'fir'); W.tree(sg, -0.45, -1.15, 0.42, 'fir');
+
+      // ---- the instruments in the middle row, each with its name card
+      const IZ = 0.12, IX = { hpsi: -1.4, cello: -0.45, violin: 0.32, rec: 1.62 };
+      const flat = (parent, pts, r, d, y, color) => W.put(parent, W.prism(pts, r, d, Math.min(0.02, d / 3)), color, [0, y, 0], [Math.PI / 2, 0, 0]);
+      // the harpsichord: a long wing-shaped case on gold legs, an open lid, strings, and a keyboard at the narrow front
+      function harpsichord() {
+        const g = W.group(sg, [IX.hpsi, 0, IZ]), i = W.group(g, [-0.46, 0, -0.22]);
+        const OUT = [[0, 0], [1.0, 0], [1.02, 0.08], [0.8, 0.14], [0.55, 0.24], [0.38, 0.38], [0.3, 0.44], [0, 0.44]];
+        flat(i, OUT, 0.03, 0.16, 0.52, CASE);
+        flat(i, OUT.map(([x, y]) => [0.04 + x * 0.92, 0.035 + y * 0.84]), 0.02, 0.012, 0.606, '#e3b97f');
+        [0.88, 0.74, 0.6, 0.48, 0.36].forEach((len, k) => W.box(i, len, 0.006, 0.006, STRING, [0.12 + len / 2, 0.615, 0.07 + k * 0.055], 0.002));
+        for (const [x, z] of [[0.07, 0.06], [0.07, 0.38], [0.93, 0.05], [0.5, 0.2]]) W.cyl(i, 0.022, 0.03, 0.44, GOLD, [x, 0.22, z], null, 10);
+        W.box(i, 0.13, 0.06, 0.42, CASE, [-0.05, 0.5, 0.22], 0.015);
+        const keys = [0, 1, 2, 3, 4, 5, 6].map((k) => W.box(i, 0.1, 0.03, 0.046, PAL.cream, [-0.06, 0.545, 0.07 + k * 0.05], 0.008));
+        [0.095, 0.145, 0.245, 0.295, 0.345].forEach((z) => W.box(i, 0.06, 0.02, 0.022, PAL.dark, [-0.03, 0.565, z], 0.005));
+        const lid = W.group(i, [0, 0.6, 0]); lid.rotation.x = -0.95;
+        flat(lid, OUT, 0.03, 0.024, 0.012, CASE);
+        return { g, keys, y0: 0 };
+      }
+      // a waisted string instrument (the cello, and the violin at half size): f-holes, bridge, fingerboard, scroll, bow
+      function strings(x, color, s, pin) {
+        const g = W.group(sg, [x, 0, IZ]), i = W.group(g); i.scale.setScalar(s);
+        const half = [[0.12, 0], [0.2, 0.04], [0.22, 0.14], [0.2, 0.23], [0.145, 0.29], [0.145, 0.33], [0.18, 0.39], [0.18, 0.47], [0.12, 0.54], [0.05, 0.57]];
+        W.put(i, W.prism([...half, ...half.slice().reverse().map(([u, v]) => [-u, v])], 0.05, 0.12, 0.025), color);
+        [-1, 1].forEach((k) => W.box(i, 0.014, 0.11, 0.01, PAL.dark, [k * 0.08, 0.27, 0.061], 0.005, [0, 0, -k * 0.2]));
+        W.box(i, 0.12, 0.035, 0.03, PAL.cream, [0, 0.2, 0.075], 0.008);
+        W.box(i, 0.06, 0.52, 0.025, PAL.dark, [0, 0.55, 0.068], 0.01);
+        W.box(i, 0.055, 0.3, 0.04, color, [0, 0.72, 0.03], 0.012);
+        W.box(i, 0.05, 0.12, 0.05, color, [0, 0.92, 0.02], 0.015);
+        W.put(i, new THREE.SphereGeometry(0.037, 14, 10), color, [0, 1.0, 0.03]);
+        [-0.021, -0.007, 0.007, 0.021].forEach((u) => W.box(i, 0.004, 0.78, 0.006, STRING, [u, 0.52, 0.083], 0.002));
+        if (pin) W.cyl(i, 0.01, 0.006, 0.16, PAL.chrome, [0, -0.07, 0], null, 8);
+        const bow = W.group(i, [0, 0.31, 0.12]); bow.rotation.z = 1.42;
+        W.box(bow, 0.016, 0.8, 0.016, DARK, [0, 0, 0], 0.006); W.box(bow, 0.008, 0.74, 0.006, STRING, [0.024, 0, 0], 0.002);
+        W.box(bow, 0.034, 0.045, 0.024, PAL.dark, [0.012, -0.39, 0], 0.006);
+        return { g, i, bow };
+      }
+      function stand(x) {
+        const g = W.group(sg, [x, 0, IZ]);
+        W.cyl(g, 0.26, 0.29, 0.08, PAL.slate, [0, 0.04, 0], null, 28); W.cyl(g, 0.08, 0.1, 0.22, PAL.cream, [0, 0.19, 0]); W.cyl(g, 0.22, 0.22, 0.05, PAL.cream, [0, 0.305, 0], null, 28);
+      }
+      // the recorder (as on slide 2): a slim wooden pipe with a beak, a window, finger holes and a flared foot
+      function recorder() {
+        const g = W.group(sg, [IX.rec, 0, IZ]), i = W.group(g, [0, 0.33, 0]); i.scale.setScalar(0.95);
+        W.put(i, new THREE.LatheGeometry([[0, 0], [0.045, 0], [0.05, 0.02], [0.038, 0.07], [0.03, 0.12], [0.029, 0.2], [0.033, 0.5], [0.04, 0.52], [0.04, 0.7], [0.032, 0.74], [0.016, 0.77], [0, 0.775]].map(([u, v]) => new THREE.Vector2(u, v)), 20), '#d9a86c');
+        [0.11, 0.52].forEach((y) => W.put(i, new THREE.TorusGeometry(0.035, 0.008, 6, 20), DARK, [0, y, 0], [Math.PI / 2, 0, 0]));
+        W.box(i, 0.03, 0.025, 0.01, PAL.dark, [0, 0.64, 0.038], 0.004);
+        [0.19, 0.24, 0.29, 0.34, 0.39, 0.44, 0.48].forEach((y, k) => W.put(i, new THREE.CircleGeometry(k === 6 ? 0.008 : 0.011, 12), PAL.dark, [0, y, 0.034], null, false));
+        return { g };
+      }
+      stand(IX.violin); stand(IX.rec);
+      const H = harpsichord(), C = strings(IX.cello, '#a0522d', 0.8, true), V = strings(IX.violin, '#c27a3a', 0.45, false), R = recorder();
+      C.g.position.y = 0.13; C.i.rotation.x = -0.12;
+      V.g.position.y = 0.33; V.i.rotation.x = -0.1; V.bow.visible = false;
+      const inst = { hpsi: { o: H, y0: 0 }, cello: { o: C, y0: 0.13 }, violin: { o: V, y0: 0.33 }, rec: { o: R, y0: 0 } };
+      const NAME = { hpsi: ['HARPSICHORD', 1.02], cello: ['CELLO', 0.6], violin: ['VIOLIN', 0.64], rec: ['RECORDER', 0.86] };
+      for (const id in IX) {
+        const nz = IZ + (id === 'hpsi' ? 0.36 : 0.4);   // the name cards stand on little gold posts, so the front row never hides them
+        W.plaque(sg, NAME[id][0], NAME[id][1], 0.24, [IX[id], 0.26, nz], { k: 0.58 });
+        for (const s of [-1, 1]) W.cyl(sg, 0.012, 0.012, 0.16, GOLD, [IX[id] + s * (NAME[id][1] / 2 - 0.1), 0.07, nz - 0.01], null, 8);
+        const big = id === 'hpsi';
+        W.pickable(W.hitbox(sg, big ? 1.15 : 0.62, big ? 0.95 : 1.1, big ? 0.62 : 0.62, [IX[id] - (big ? 0.05 : 0), big ? 0.5 : 0.55, IZ]), 'inst:' + id);
+      }
+      // the steady bass: rings that roll out across the ground from the cello, one per note
+      const rings = [0, 1, 2, 3].map(() => { const m = W.put(sg, new THREE.TorusGeometry(1, 0.035, 6, 48), W.lampPaint('#3f866c', '#8fcfc0'), [IX.cello - 0.45, 0.03, IZ], [Math.PI / 2, 0, 0], false); m.material.emissiveIntensity = 0.6; m.visible = false; return m; });
+      const continuo = W.group(sg, [-0.92, 1.18, IZ + 0.05]);
+      W.plaque(continuo, 'BASSO CONTINUO', 1.18, 0.28, [0, 0, 0], { bg: '#a85a16', fg: '#fff6e6', k: 0.6 });
+
+      // ---- the three volume shapes at the front: a smooth hill, steps and a flat line, all in the same gold
+      const SX = { hill: -1.65, steps: 0, flat: 1.65 }, SZ = 1.32, SHAPE = '#efc66a';
+      const shapes = {}, steps = [];
+      for (const id in SX) {
+        const g = W.group(sg, [SX[id], 0, SZ]);
+        W.plinth(g, 1.22, 0.56, [0, 0, 0]);
+        if (id === 'steps') LEVEL.forEach((h, i) => steps.push(W.box(g, 0.196, h, 0.36, W.lampPaint(SHAPE, '#ffe39a'), [-0.4 + i * 0.2, 0.12 + h / 2, 0], 0.03)));
+        if (id === 'hill') {
+          const top = Array.from({ length: 17 }, (_, i) => { const u = i / 16; return [0.5 - u, 0.08 + 0.24 * Math.sin(Math.PI * u)]; });
+          W.put(g, W.prism([[-0.5, 0], [0.5, 0], ...top], 0.02, 0.36, 0.02), SHAPE, [0, 0.12, 0]);
+        }
+        if (id === 'flat') W.box(g, 1.0, 0.18, 0.36, SHAPE, [0, 0.21, 0], 0.03);
+        W.pickable(W.hitbox(g, 1.28, 0.75, 0.72, [0, 0.3, 0.02]), 'shape:' + id);
+        shapes[id] = g;
+      }
+      const ball = W.put(sg, new THREE.SphereGeometry(0.08, 20, 14), W.lampPaint('#e9573f', '#ff9a6e'), [0, 0, 0]); ball.material.emissiveIntensity = 0.5; ball.visible = false;
+      const terraced = W.group(sg, [SX.steps, 0.14, SZ + 0.46]);
+      W.plaque(terraced, 'TERRACED DYNAMICS', 1.3, 0.27, [0, 0, 0], { bg: '#a85a16', fg: '#fff6e6', k: 0.58 });
+
+      const pop = (t, t0) => (t0 == null ? 0 : K.spring(t - t0, 2.3, 0.5));
+      const show = (g, k) => { g.visible = k > 0.001; g.scale.setScalar(Math.max(0.001, k)); };
+      const stepX = (i) => SX.steps - 0.4 + i * 0.2, stepY = (i) => 0.12 + LEVEL[i] + 0.08;
+      const CHORD = [[3, 4, 5], [1, 3, 5], [0, 2, 4], [1, 3, 6], [0, 2, 5], [1, 4, 6], [0, 2, 5], [1, 3, 5]];
+
+      return (t, A, D) => {
+        const a1 = A('q1'), a2 = A('q2'), a3 = A('q3'), draft = D('q2') || [];
+        // q1: a wrong tap wobbles its shape; the sound ball drops onto the steps and hops along them, each step flashing
+        for (const id in shapes) {
+          const g = shapes[id];
+          g.rotation.z = a1 && !a1.ok && a1.value === id ? W.wobble(t, a1.t, 0.16) : 0;
+          g.scale.setScalar(1 + 0.05 * W.hover('shape:' + id));
+        }
+        steps.forEach((m, i) => { const u = a1 ? t - LAND(a1, i) : -1; m.material.emissiveIntensity = (u > 0 ? 1.4 * Math.exp(-u * 3.5) * (0.35 + 0.65 * LEVEL[i] / 0.32) : 0) + 0.3 * W.dusk(t); });
+        ball.visible = !!a1 && t > LAND(a1, 0) - 0.45;
+        if (ball.visible) {
+          if (t < LAND(a1, 0)) { const u = K.seg(t, LAND(a1, 0) - 0.45, LAND(a1, 0)); ball.position.set(stepX(0), stepY(0) + 0.9 * (1 - u * u), SZ); }
+          else {
+            let i = 0; while (i < 4 && t >= LAND(a1, i + 1)) i++;
+            const u = i < 4 ? K.seg(t, LAND(a1, i), LAND(a1, i + 1)) : 1, j = Math.min(4, i + 1);
+            ball.position.set(K.lerp(stepX(i), stepX(j), u), K.lerp(stepY(i), stepY(j), u) + 0.17 * Math.sin(Math.PI * u), SZ);
+          }
+        }
+        show(terraced, a1 ? pop(t, LAND(a1, 4) + 0.25) : 0);
+
+        // q2: chosen instruments float up; once checked, wrong ones wobble, the harpsichord and cello hop and play
+        for (const id in inst) {
+          const s = inst[id], g = s.o.g, chosen = a2 ? a2.value.includes(id) : draft.includes(id), right = id === 'hpsi' || id === 'cello';
+          let y = s.y0;
+          if (!a2) { if (chosen) y += 0.1 + 0.025 * Math.sin(t * 5 + IX[id] * 3); }
+          else {
+            if (chosen) y += 0.1 * (1 - K.seg(t, a2.t, a2.t + 0.3));
+            if (right) y += 0.18 * W.bump(t, a2.t + 0.2 + (id === 'cello' ? 0.12 : 0), 0.35);
+          }
+          g.position.y = y;
+          g.rotation.z = a2 && chosen && !right ? W.wobble(t, a2.t, 0.2) : 0;
+          g.scale.setScalar(1 + 0.05 * W.hover('inst:' + id));
+        }
+        const b0 = a2 ? BASS(a2, 0) : null, playing = a2 && t > b0 && t < BASS(a2, 7) + 0.4;
+        C.bow.position.x = playing ? 0.13 * Math.sin((t - b0) * Math.PI / 0.32) : 0;
+        C.i.rotation.z = playing ? 0.04 * Math.sin((t - b0) * Math.PI / 0.64) : 0;
+        H.keys.forEach((m, k) => { let d = 0; if (a2) for (let j = 0; j < 8; j++) if (CHORD[j].includes(k)) d = Math.max(d, W.bump(t, BASS(a2, j), 0.22)); m.position.y = 0.545 - 0.018 * d; });
+        rings.forEach((m, r) => {
+          let age = -1; if (a2) for (let j = r; j < 8; j += 4) if (t >= BASS(a2, j)) age = t - BASS(a2, j);
+          m.visible = age >= 0 && age < 1.25;
+          if (m.visible) { const k = age / 1.25; m.scale.set(0.2 + 0.75 * k, 0.2 + 0.75 * k, Math.max(0.05, 1 - k)); }
+        });
+        show(continuo, a2 ? pop(t, a2.t + 0.55) : 0);
+
+        // q3: the doors swing open and light spills out; the singer steps out and sings; L'ORFEO 1607 pops up over the door
+        const open = a3 ? K.seg(t, OPEN(a3), OPEN(a3) + 0.6, K.ease.out) : 0;
+        doors.forEach((d) => { d.g.rotation.y = -d.s * 1.75 * open; });
+        glow.emissiveIntensity = 1.6 * open + 0.2 * W.dusk(t);
+        windows.forEach((m) => { m.emissiveIntensity = 0.15 + 0.9 * W.dusk(t) + 0.6 * open; });
+        const out = a3 ? K.seg(t, OPEN(a3) + 0.45, OPEN(a3) + 0.95) : 0;
+        singer.visible = out > 0;
+        if (singer.visible) {
+          const u = t - SING(a3), song = u > 0 && u < 3.2;
+          singer.position.set(PX, 0.12 + 0.16 * Math.sin(Math.PI * out) + (song ? 0.02 * Math.abs(Math.sin(u * 6)) : 0), BAY + 0.2 * K.ease.inOut(out));
+          singer.rotation.z = song ? 0.06 * Math.sin(u * 3) : 0;
+        }
+        notes.forEach((m, n) => {
+          const u = a3 ? t - SING(a3) - n * 0.6 : -1, c = u > 0 && u < 3.0 ? (u % 1.2) / 1.2 : -1;
+          m.visible = c >= 0 && u < 3.0;
+          if (m.visible) m.position.set(PX + 0.18 * Math.sin(c * 5 + n), 0.95 + 0.6 * c, BAY + 0.22);
+        });
+        show(orfeo, a3 ? pop(t, OPEN(a3) + 1.0) : 0);
+      };
+    },
+
+    sound(k, q, a) {
+      const pluck = (n, t, g = 1) => { k.tone(t, { f: n, type: 'square', dur: 0.45, a: 0.002, hold: 0.01, gain: 0.022 * g, filter: 'lowpass', f2: 3400, verb: 0.2 }); k.tone(t, { f: n, type: 'triangle', dur: 0.6, a: 0.002, hold: 0.02, gain: 0.05 * g, verb: 0.2 }); };
+      if (q.id === 'q1') {   // the ball drops in, then every step is one chord at that step's volume: sudden jumps, no slides
+        k.play('whoosh', LAND(a, 0) - 0.45, { dur: 0.45, gain: 0.25 });
+        const G = [0.3, 0.65, 1.15, 0.65, 0.3];
+        [['C4', 'E4', 'G4'], ['D4', 'F4', 'A4'], ['E4', 'G4', 'C5'], ['D4', 'F4', 'B4'], ['C4', 'E4', 'G4']].forEach((ch, i) => {
+          k.play('tock', LAND(a, i), { gain: 0.25 * G[i], f: 500 + i * 60 });
+          ch.forEach((n, j) => pluck(n, LAND(a, i) + j * 0.012, 1.4 * G[i]));
+        });
+        k.play('sparkle', LAND(a, 4) + 0.3, { gain: 0.4 });
+      }
+      if (q.id === 'q2') {   // a steady walking bass on the cello, with harpsichord chords on every note
+        const bass = ['D3', 'C#3', 'B2', 'A2', 'G2', 'F#2', 'G2', 'A2'];
+        const chords = [['D4', 'F#4', 'A4'], ['C#4', 'E4', 'A4'], ['B3', 'D4', 'F#4'], ['C#4', 'F#4', 'A4'], ['B3', 'D4', 'G4'], ['A3', 'D4', 'F#4'], ['B3', 'D4', 'G4'], ['C#4', 'E4', 'A4']];
+        bass.forEach((n, j) => {
+          const t = BASS(a, j);
+          k.tone(t, { f: n, type: 'sawtooth', dur: 0.36, a: 0.03, hold: 0.24, gain: 0.07, filter: 'lowpass', f2: 900, verb: 0.2 });
+          k.tone(t, { f: n, type: 'triangle', dur: 0.36, a: 0.03, hold: 0.24, gain: 0.08, verb: 0.2 });
+          chords[j].forEach((c, i) => pluck(c, t + 0.01 + i * 0.012, 0.9));
+        });
+      }
+      if (q.id === 'q3') {   // the doors open on a festive fanfare, then the singer sings
+        k.play('swish', OPEN(a), { dur: 0.4, gain: 0.3 });
+        const brass = (n, t, d, g = 1) => { k.tone(t, { f: n, type: 'sawtooth', dur: d, a: 0.02, hold: d * 0.6, gain: 0.05 * g, filter: 'lowpass', f2: 2200, verb: 0.3 }); k.tone(t, { f: n, type: 'square', dur: d, a: 0.02, hold: d * 0.6, gain: 0.015 * g, filter: 'lowpass', f2: 1600, verb: 0.3 }); };
+        [['C5', 0, 0.12], ['C5', 0.14, 0.12], ['C5', 0.28, 0.12], ['E5', 0.42, 0.2], ['G5', 0.66, 0.42]].forEach(([n, d, len]) => brass(n, OPEN(a) + 0.1 + d, len));
+        k.play('thud', OPEN(a) + 0.1, { gain: 0.4, f: 90 }); k.play('thud', OPEN(a) + 0.76, { gain: 0.5, f: 80 });
+        const sing = (n, t, dur) => { k.tone(t, { f: n, type: 'triangle', dur, a: 0.08, hold: dur * 0.6, gain: 0.07, filter: 'lowpass', f2: 1800, verb: 0.45 }); k.tone(t, { f: n, type: 'sine', detune: 8, dur, a: 0.1, hold: dur * 0.6, gain: 0.05, verb: 0.45 }); };
+        [['G4', 0.45], ['A4', 0.3], ['B4', 0.3], ['C5', 0.6], ['B4', 0.3], ['A4', 0.3], ['G4', 0.8]].reduce((t, [n, d]) => { sing(n, t, d + 0.05); return t + d; }, SING(a));
+        ['C3', 'G3', 'E4'].forEach((n) => k.tone(SING(a), { f: n, type: 'triangle', dur: 3.0, a: 0.4, hold: 2.0, gain: 0.03, verb: 0.4 }));
+        k.play('sparkle', OPEN(a) + 1.0, { gain: 0.35 });
+      }
+    },
+  });
+}
+
+});</script>
+<script>(window.__parts = window.__parts || []).push(function () {
+// Slide 5 "Baroque Superstars: Vivaldi, Bach & Handel" -- Wigs, Kids & Hallelujah.
+// Three little scenes in a row, each with its composer in a white powdered wig: Vivaldi in a gondola in front of a pink
+// Venetian house, Bach outside a church whose front is an organ, Handel outside a concert hall with columns. Vivaldi's
+// wig flies off to show his red hair and he plays his violin (the Red Priest); risers rise beside the hall and a choir
+// sings HALLELUJAH! for Handel (Messiah); Bach's 20 children march out of the church while the organ roars.
+{
+  const WHO = [{ id: 'vivaldi', label: 'Antonio Vivaldi' }, { id: 'bach', label: 'J. S. Bach' }, { id: 'handel', label: 'George Frideric Handel' }];
+  const LIFT = (a) => a.t + 0.25;                    // q1: the wig lifts off Vivaldi's head
+  const PLAY = (a) => a.t + 1.1;                     // q1: Vivaldi starts to play
+  const VOICE = (a, j) => a.t + 0.35 + j * 0.08;     // q2: when Handel's singer j pops up
+  const HAL = (a) => a.t + 1.0;                      // q2: the first HALLELUJAH
+  const KID = (a, j) => a.t + 0.35 + j * 0.08;       // q3: when Bach's child j steps out of the church door
+  const ORGAN = (a) => a.t + 0.3;                    // q3: the organ starts
+
+  BELL.game({
+    slide: 5,
+    word: 'BAROQUE STARS',
+    title: 'Wigs, Kids & Hallelujah',
+    from: 'Baroque Superstars: Vivaldi, Bach & Handel',
+    questions: [
+      { id: 'q1', kind: 'choose', prompt: 'Who matches this fun fact? Tap him.', item: { text: 'Nicknamed “the Red Priest” because of his red hair' }, options: WHO, answer: 'vivaldi', pick: 'who', explain: 'Antonio Vivaldi was nicknamed “the Red Priest” because of his red hair.' },
+      { id: 'q2', kind: 'choose', prompt: 'Who is famous for this piece? Tap him.', item: { text: 'Messiah (1741) and its famous “Hallelujah” chorus' }, options: WHO, answer: 'handel', pick: 'who', explain: 'George Frideric Handel wrote Messiah (1741), with its famous “Hallelujah” chorus.' },
+      { id: 'q3', kind: 'choose', prompt: 'J. S. Bach wrote more than 1,000 works. How many children did he have?', options: [{ id: '4', label: '4' }, { id: '20', label: '20' }, { id: '40', label: '40' }, { id: '1000', label: '1,000' }], answer: '20', explain: '20 children! And more than 1,000 works.' },
+    ],
+
+    build(sg, W) {
+      const { THREE, PAL, K } = W;
+      const WIG = '#f3eee6', RED = '#c8452c', GOLD = '#e2b04a', VZ = 0.38;
+      const SCENE = { vivaldi: { x: -1.58, name: 'VIVALDI', w: 0.82 }, bach: { x: 0, name: 'BACH', w: 0.6 }, handel: { x: 1.58, name: 'HANDEL', w: 0.8 } };
+      const scenes = {};
+      for (const id in SCENE) {
+        const s = SCENE[id], g = W.group(sg, [s.x, 0, VZ]);
+        W.plinth(g, 1.36, 1.1, [0, 0, 0]);
+        W.plaque(sg, s.name.split('').join('\u200a'), s.w, 0.25, [s.x, 0.13, VZ + 0.65], { k: 0.6 });   // hair spaces, so VI never reads as N
+        W.pickable(W.hitbox(g, 1.4, 1.45, 1.2, [0, 0.65, 0.02]), 'who:' + id);
+        scenes[id] = { g };
+      }
+      // a composer: a peg in a long coat with a white powdered wig (a cap, curls at the sides and a bun at the back)
+      function composer(parent, coat, p, red) {
+        const g = W.group(parent, p), body = W.peg(g, coat, null, 1.0);
+        if (red) W.put(body, new THREE.SphereGeometry(0.162, 20, 10, 0, Math.PI * 2, 0, 1.75), RED, [0, 0.59, -0.012], [-0.35, 0, 0]);
+        const wig = W.group(body, [0, 0.5, 0]);
+        W.put(wig, new THREE.SphereGeometry(0.176, 20, 10, 0, Math.PI * 2, 0, 1.6), WIG, [0, 0.1, -0.012], [-0.3, 0, 0]);
+        for (const x of [-1, 1]) { W.put(wig, new THREE.SphereGeometry(0.072, 14, 10), WIG, [x * 0.155, 0.0, -0.02]); W.put(wig, new THREE.SphereGeometry(0.062, 14, 10), WIG, [x * 0.15, -0.1, -0.05]); }
+        W.put(wig, new THREE.SphereGeometry(0.1, 14, 10), WIG, [0, -0.04, -0.12]);
+        return { g, wig };
+      }
+
+      // ---- Vivaldi: a pink Venetian house, a canal, a gondola, and Vivaldi in it with his violin
+      const VG = scenes.vivaldi.g;
+      W.box(VG, 1.0, 0.72, 0.3, '#e9a48f', [0, 0.48, -0.36], 0.04);
+      W.box(VG, 1.06, 0.06, 0.36, PAL.cream, [0, 0.86, -0.36], 0.02);
+      for (const x of [-0.3, 0, 0.3]) {
+        W.decal(VG, 0.15, 0.24, 0.07, PAL.dark, [x, 0.6, -0.205]);
+        W.box(VG, 0.2, 0.03, 0.05, PAL.cream, [x, 0.46, -0.2], 0.01);
+      }
+      W.decal(VG, 1.22, 0.5, 0.16, W.paint(PAL.water, 0.35), [0, 0.124, 0.05], [-Math.PI / 2, 0, 0]);
+      const boat = W.group(VG, [0.02, 0.1, 0.06]);
+      W.put(boat, W.prism([[-0.45, 0.05], [-0.3, 0], [0.3, 0], [0.45, 0.05], [0.6, 0.27], [0.53, 0.28], [0.4, 0.12], [-0.4, 0.12], [-0.52, 0.22], [-0.57, 0.2]], 0.02, 0.24, 0.02), '#22242c');
+      W.box(boat, 0.05, 0.12, 0.1, GOLD, [0.57, 0.3, 0], 0.015);
+      W.box(boat, 0.7, 0.025, 0.25, '#8b3a2b', [0, 0.12, 0], 0.01);
+      const viv = composer(boat, '#56506e', [-0.08, 0.12, 0], true);
+      // his violin, held at the shoulder, and the bow that saws across it once his wig is off
+      const fid = W.group(viv.g, [0.1, 0.46, 0.13]); fid.rotation.set(0.35, 0.25, -1.35);
+      { const half = [[0.06, 0], [0.1, 0.02], [0.11, 0.07], [0.1, 0.12], [0.072, 0.145], [0.072, 0.165], [0.09, 0.195], [0.09, 0.235], [0.06, 0.27], [0.025, 0.285]];
+        W.put(fid, W.prism([...half, ...half.slice().reverse().map(([u, v]) => [-u, v])], 0.025, 0.06, 0.012), '#c27a3a');
+        W.box(fid, 0.03, 0.26, 0.015, PAL.dark, [0, 0.3, 0.035], 0.006); W.put(fid, new THREE.SphereGeometry(0.02, 10, 8), '#c27a3a', [0, 0.45, 0.01]); }
+      const bow = W.group(viv.g, [-0.02, 0.5, 0.24]); bow.rotation.set(0, 0, 0.55);
+      W.box(bow, 0.012, 0.56, 0.012, '#5a2e17', [0, 0, 0], 0.005); W.box(bow, 0.006, 0.52, 0.005, PAL.cream, [0.016, 0, 0], 0.002);
+
+      // ---- Bach: a church whose front is an organ (silver pipes over the door), Bach beside it
+      const BG = scenes.bach.g;
+      W.box(BG, 0.95, 0.75, 0.42, '#e8dcc6', [0, 0.495, -0.32], 0.04);
+      W.put(BG, W.gable(1.08, 0.36, 0.5), PAL.brick, [0, 0.87, -0.32]);
+      W.box(BG, 0.62, 0.4, 0.05, '#6b3a1e', [0, 0.66, -0.095], 0.02);
+      const PIPE = [0.18, 0.25, 0.32, 0.38, 0.32, 0.25, 0.18], pipeMat = W.lampPaint('#dfe5ea', '#fff2c8');
+      PIPE.forEach((h, i) => { W.put(BG, new THREE.CylinderGeometry(0.03, 0.03, h, 14), pipeMat, [-0.24 + i * 0.08, 0.5 + h / 2, -0.06]); W.put(BG, new THREE.CylinderGeometry(0.012, 0.03, 0.04, 14), PAL.dark, [-0.24 + i * 0.08, 0.5 + 0.02, -0.06]); });
+      const churchDoor = W.lampPaint('#3a2418', '#ffcf7a');
+      W.decal(BG, 0.22, 0.3, 0.05, churchDoor, [0, 0.27, -0.097]);
+      const bach = composer(BG, '#5a4030', [-0.46, 0.12, 0.08], false);
+      // his children: one pool of little pegs that march out of the door into two rows of ten
+      const kidBody = new THREE.LatheGeometry([[0, 0], [0.15, 0], [0.185, 0.04], [0.17, 0.3], [0.12, 0.43], [0, 0.46]].map(([x, y]) => new THREE.Vector2(x, y)), 12);
+      const kids = new THREE.InstancedMesh(kidBody, W.paint('#ffffff'), 20), kidHeads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 12, 8), W.paint(PAL.skin), 20);
+      for (const m of [kids, kidHeads]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; BG.add(m); }
+      const KIDC = ['#e9573f', '#f0b040', '#8fbf5a', '#5fb8c9', '#7a5bb5', '#e88aa0', '#44718a', '#c9667e'];
+      const SLOT = Array.from({ length: 20 }, (_, j) => [-0.5 + (j % 10) * 0.112, j < 10 ? 0.2 : 0.37]);
+      SLOT.forEach((_, j) => kids.setColorAt(j, new THREE.Color(KIDC[j % 8])));
+      const DOOR = [0, -0.06];
+
+      // ---- Handel: a brick concert hall with white columns; risers and a choir that rise beside him (q2)
+      const HG = scenes.handel.g;
+      W.box(HG, 0.95, 0.66, 0.38, PAL.brick, [0, 0.45, -0.36], 0.04);
+      for (const x of [-0.3, 0.3]) W.decal(HG, 0.14, 0.22, 0.06, PAL.dark, [x, 0.48, -0.168]);
+      for (const x of [-0.27, -0.09, 0.09, 0.27]) W.cyl(HG, 0.035, 0.04, 0.5, PAL.cream, [x, 0.37, -0.1], null, 14);
+      W.box(HG, 0.72, 0.07, 0.16, PAL.cream, [0, 0.655, -0.12], 0.02);
+      W.put(HG, W.gable(0.78, 0.2, 0.16), PAL.cream, [0, 0.69, -0.12]);
+      const handel = composer(HG, '#3f5f4a', [-0.43, 0.12, 0.22], false);
+      const risers = W.group(HG, [0.17, 0.12, 0.12]);
+      W.box(risers, 0.8, 0.18, 0.2, PAL.slate, [0, 0.09, -0.08], 0.03); W.box(risers, 0.8, 0.08, 0.2, PAL.slate, [0, 0.04, 0.12], 0.03);
+      const choir = [0, 1, 2, 3, 4, 5, 6, 7].map((j) => {
+        const back = j < 4, g = W.group(HG, [0.17 + (-0.27 + (j % 4) * 0.18), 0.12 + (back ? 0.18 : 0.08), 0.12 + (back ? -0.08 : 0.12)]);
+        W.peg(g, ['#c0473b', '#f0b040', '#5fb8c9', '#7a5bb5'][j % 4], j % 2 ? 'bob' : 'hair', 0.5);
+        return g;
+      });
+
+      // ---- the cards that pop up over each scene
+      const priest = W.group(sg, [SCENE.vivaldi.x, 1.36, VZ + 0.1]);
+      W.plaque(priest, 'THE RED PRIEST', 1.08, 0.28, [0, 0, 0], { bg: RED, fg: '#fff6e6', k: 0.6 });
+      const halle = W.group(sg, [SCENE.handel.x + 0.1, 1.4, VZ + 0.1]);
+      W.plaque(halle, 'HALLELUJAH!', 0.98, 0.28, [0, 0, 0], { bg: PAL.mustard, fg: PAL.dark, k: 0.62 });
+      const twenty = W.group(sg, [SCENE.bach.x, 1.42, VZ + 0.1]);
+      W.plaque(twenty, '20 CHILDREN', 0.98, 0.28, [0, 0, 0], { bg: '#5a4030', fg: '#fff6e6', k: 0.6 });
+
+      const pop = (t, t0) => (t0 == null ? 0 : K.spring(t - t0, 2.3, 0.5));
+      const show = (g, k) => { g.visible = k > 0.001; g.scale.setScalar(Math.max(0.001, k)); };
+      return (t, A) => {
+        const a1 = A('q1'), a2 = A('q2'), a3 = A('q3');
+        // every scene: hover grows it a little; a wrong tap wobbles it
+        for (const id in scenes) {
+          const g = scenes[id].g, last = [a2, a1].find((a) => a && !a.ok && a.value === id);
+          g.rotation.z = last ? W.wobble(t, last.t, 0.12) : 0;
+          g.scale.setScalar(1 + 0.04 * W.hover('who:' + id));
+        }
+        // q1: the wig pops up, spins away and vanishes; Vivaldi hops with his red hair showing and plays his violin
+        boat.position.y = 0.1 + 0.012 * Math.sin(t * 1.6); boat.rotation.z = 0.02 * Math.sin(t * 1.3);
+        const u = a1 ? K.seg(t, LIFT(a1), LIFT(a1) + 0.7) : 0;
+        viv.wig.visible = u < 1;
+        viv.wig.position.set(-0.5 * u * u, 0.5 + 0.6 * Math.sin(Math.PI * 0.6 * u) + (a1 ? 0.04 * W.bump(t, LIFT(a1) - 0.15, 0.15) : 0), 0);
+        viv.wig.rotation.set(0, 0, 4 * u * u); viv.wig.scale.setScalar(Math.max(0.001, 1 - K.smooth(0.6, 1, u)));
+        viv.g.position.y = 0.12 + (a1 ? 0.2 * W.bump(t, LIFT(a1) + 0.65, 0.35) : 0);
+        const playing = a1 && t > PLAY(a1) && t < PLAY(a1) + 2.6;
+        bow.position.set(-0.02 + (playing ? 0.07 * Math.sin((t - PLAY(a1)) * 14) : 0), 0.5, 0.24);
+        viv.g.rotation.z = playing ? 0.05 * Math.sin((t - PLAY(a1)) * 5) : 0;
+        show(priest, a1 ? pop(t, LIFT(a1) + 0.8) : 0);
+
+        // q2: the risers rise, the choir pops up, and they sing (bobbing) while Handel conducts
+        const r = a2 ? K.seg(t, a2.t + 0.1, a2.t + 0.4, K.ease.out) : 0;
+        risers.visible = r > 0.001; risers.scale.set(1, Math.max(0.001, r), 1);
+        choir.forEach((g, j) => {
+          const k = a2 ? pop(t, VOICE(a2, j)) : 0, s = a2 ? t - HAL(a2) : -1;
+          g.visible = k > 0.001; g.scale.setScalar(Math.max(0.001, k));
+          g.position.y = 0.12 + (j < 4 ? 0.18 : 0.08) + (s > 0 && s < 2.4 ? 0.03 * Math.abs(Math.sin(s * 7 + j)) : 0);
+        });
+        const c = a2 ? t - HAL(a2) : -1;
+        handel.g.rotation.z = c > 0 && c < 2.4 ? 0.12 * Math.sin(c * 7) : 0;
+        handel.g.position.y = 0.12 + (a2 ? 0.2 * W.bump(t, a2.t + 0.15, 0.35) : 0);
+        show(halle, a2 ? pop(t, HAL(a2) - 0.1) : 0);
+
+        // q3: the door glows, the organ pipes light up, and twenty children march out into two rows
+        churchDoor.emissiveIntensity = (a3 ? 1.2 * K.seg(t, a3.t, a3.t + 0.3) * (1 - K.seg(t, KID(a3, 19) + 0.6, KID(a3, 19) + 1.2)) : 0) + 0.8 * W.dusk(t);
+        pipeMat.emissiveIntensity = a3 ? 1.1 * K.seg(t, ORGAN(a3), ORGAN(a3) + 0.1) * (1 - K.seg(t, ORGAN(a3) + 2.6, ORGAN(a3) + 3.2)) : 0;
+        for (let j = 0; j < 20; j++) {
+          const t0 = a3 ? KID(a3, j) : null, v = t0 == null ? -1 : K.seg(t, t0, t0 + 0.45), on = v >= 0 && t >= t0, k = on ? 0.32 : 1e-4;
+          const [x1, z1] = SLOT[j], x = on ? K.lerp(DOOR[0], x1, K.ease.inOut(v)) : 0, z = on ? K.lerp(DOOR[1], z1, K.ease.inOut(v)) : 0, y = 0.12 + (on ? 0.08 * Math.abs(Math.sin(Math.PI * v * 2)) : 0);
+          K.place(kids, j, [x, y, z], null, k); K.place(kidHeads, j, [x, y + 0.58 * k, z], null, k);
+        }
+        kids.instanceMatrix.needsUpdate = true; kidHeads.instanceMatrix.needsUpdate = true;
+        bach.g.position.y = 0.12 + (a3 ? 0.2 * W.bump(t, a3.t + 0.15, 0.35) : 0);
+        show(twenty, a3 ? pop(t, KID(a3, 19) + 0.45) : 0);
+      };
+    },
+
+    sound(k, q, a) {
+      const voice = (n, t, dur, g = 1) => { k.tone(t, { f: n, type: 'triangle', dur, a: 0.04, hold: dur * 0.6, gain: 0.045 * g, filter: 'lowpass', f2: 1800, verb: 0.45 }); k.tone(t, { f: n, type: 'sine', detune: 7, dur, a: 0.05, hold: dur * 0.6, gain: 0.035 * g, verb: 0.45 }); };
+      if (q.id === 'q1') {   // the wig pops off; then a bright spring-like tune on the violin
+        k.play('pop', LIFT(a), { gain: 0.35, f: 700 }); k.play('whoosh', LIFT(a) + 0.05, { dur: 0.6, gain: 0.3 }); k.play('thud', LIFT(a) + 0.8, { gain: 0.25, f: 200 });
+        const fiddle = (n, t, d) => { k.tone(t, { f: n, type: 'sawtooth', dur: d, a: 0.02, hold: d * 0.7, gain: 0.04, filter: 'lowpass', f2: 3200, verb: 0.3 }); k.tone(t, { f: n, type: 'triangle', detune: 6, dur: d, a: 0.02, hold: d * 0.7, gain: 0.04, verb: 0.3 }); };
+        [['E5', 0.24], ['G#5', 0.16], ['G#5', 0.16], ['G#5', 0.24], ['F#5', 0.12], ['E5', 0.12], ['B5', 0.5], ['C#6', 0.08], ['B5', 0.08], ['C#6', 0.08], ['B5', 0.5]].reduce((t, [n, d]) => { fiddle(n, t, d + 0.03); return t + d; }, PLAY(a));
+        ['E3', 'B3'].forEach((n) => k.tone(PLAY(a), { f: n, type: 'triangle', dur: 2.3, a: 0.2, hold: 1.8, gain: 0.04, verb: 0.3 }));
+      }
+      if (q.id === 'q2') {   // the risers thump up, the singers pop in, then HAL-LE-LU-JAH twice
+        k.play('thud', a.t + 0.1, { gain: 0.3, f: 160 });
+        for (let j = 0; j < 8; j++) k.play('pop', VOICE(a, j), { gain: 0.15, f: 520 + j * 40 });
+        const D = ['D3', 'A3', 'D4', 'F#4', 'A4'], Aa = ['A2', 'E3', 'A3', 'C#4', 'E4'];
+        [[D, 0, 0.3], [D, 0.3, 0.15], [D, 0.45, 0.15], [D, 0.6, 0.45], [Aa, 1.15, 0.3], [Aa, 1.45, 0.15], [Aa, 1.6, 0.15], [D, 1.75, 0.7]].forEach(([ch, d, len]) => ch.forEach((n) => voice(n, HAL(a) + d, len + 0.05, 0.8)));
+      }
+      if (q.id === 'q3') {   // the organ: a famous-sounding flourish over a low pedal note, and little footsteps
+        const organ = (n, t, d, g = 1) => { k.tone(t, { f: n, type: 'square', dur: d, a: 0.01, hold: d * 0.85, gain: 0.03 * g, filter: 'lowpass', f2: 2600, verb: 0.55 }); k.tone(t, { f: n, type: 'sine', dur: d, a: 0.01, hold: d * 0.85, gain: 0.05 * g, verb: 0.55 }); };
+        [['A5', 0, 0.1], ['G5', 0.1, 0.08], ['A5', 0.18, 0.5], ['G5', 0.85, 0.1], ['F5', 0.95, 0.1], ['E5', 1.05, 0.1], ['D5', 1.15, 0.1], ['C#5', 1.25, 0.35], ['D5', 1.65, 0.9]].forEach(([n, d, len]) => { organ(n, ORGAN(a) + d, len); organ(k.hz(n) / 2, ORGAN(a) + d, len, 0.7); });
+        ['D2', 'A2', 'D3', 'F3'].forEach((n) => organ(n, ORGAN(a) + 1.65, 1.2, 0.8));
+        for (let j = 0; j < 20; j++) k.play('tick', KID(a, j) + 0.2, { gain: 0.35, f: 3000 + (j % 4) * 300 });
+        k.play('sparkle', KID(a, 19) + 0.45, { gain: 0.35 });
+      }
+    },
+  });
+}
+
+});</script>
+<script>(window.__parts = window.__parts || []).push(function () {
+// Slide 6 "Classical: Balance, Clarity & Elegance" -- The Elegant Hall.
+// A white concert hall with columns at the back; a grand piano with a loudness meter beside it in the middle; five
+// concert posters on easels at the front. Four chord towers pop up and one gold melody ribbon flows over their tops
+// (homophony: one clear melody on top, simple chords underneath); the piano is played softly (one light on the meter),
+// then hard (every light), and PIANOFORTE appears (soft and loud); the SYMPHONY, SONATA and STRING QUARTET posters
+// light up gold and hop while OPERA and MOTET tip over backwards (the new forms).
+{
+  const FORMS = [{ id: 'opera', label: 'Opera' }, { id: 'sym', label: 'Symphony' }, { id: 'motet', label: 'Motet' }, { id: 'son', label: 'Sonata' }, { id: 'sq', label: 'String quartet' }];
+  const NEW = ['sym', 'son', 'sq'];
+  const CH = (a, i) => a.t + 0.3 + i * 0.5;           // q1: when chord tower i pops up (the melody plays two notes over each)
+  const MEL = [0, 0, 1, 1, 2, 2, 3];                  // q1: which tower each of the seven melody notes sits over
+  const SOFT = (a) => a.t + 0.45, LOUD = (a) => a.t + 1.35;   // q2: the soft press, then the hard one
+  const RING = (a, i) => a.t + 0.6 + i * 0.45;        // q3: when the i-th new-form poster lights up
+
+  BELL.game({
+    slide: 6,
+    word: 'CLASSICAL',
+    title: 'The Elegant Hall',
+    from: 'Classical: Balance, Clarity & Elegance',
+    questions: [
+      { id: 'q1', kind: 'choose', prompt: 'Homophony is a Classical trait. What is homophony?', options: [{ id: 'top', label: 'One clear melody on top, with simple chords underneath' }, { id: 'woven', label: 'Several melodies woven together at the same time' }, { id: 'voices', label: 'Voices only, no instruments' }], answer: 'top', explain: 'Homophony: one clear melody on top, with simple chords underneath to support it.' },
+      { id: 'q2', kind: 'type', prompt: 'The piano’s full name is Italian for “soft and loud.” Type that full name.', answer: 'pianoforte', accept: ['piano forte', 'piano-forte'], placeholder: 'Type the full name', explain: 'Pianoforte: Italian for “soft and loud.” Press harder and it plays louder.' },
+      { id: 'q3', kind: 'pick', count: 3, prompt: 'Pick the 3 that became the big new formats of the Classical era.', options: FORMS, answer: NEW, pick: 'form', explain: 'The symphony, the sonata and the string quartet became the big Classical formats.' },
+    ],
+
+    build(sg, W) {
+      const { THREE, PAL, K } = W;
+      const MARBLE = '#f4f1ea', BLUE = '#2c6ba0', LACQUER = '#22242c', GOLD = '#e2b04a';
+
+      // ---- the concert hall at the back: a podium, six columns, a blue frieze and a pediment
+      const HX = 0.75, HZ = -0.9, COLZ = HZ + 0.27;
+      W.plinth(sg, 2.1, 0.86, [HX, 0, HZ]);
+      W.box(sg, 1.92, 0.1, 0.72, MARBLE, [HX, 0.17, HZ], 0.03);
+      W.box(sg, 1.6, 0.62, 0.38, MARBLE, [HX, 0.53, HZ - 0.12], 0.04);
+      const hallDoor = W.lampPaint('#3a3f52', '#ffd99a');
+      W.decal(sg, 0.3, 0.42, 0.05, hallDoor, [HX, 0.43, HZ + 0.075]);
+      for (let i = 0; i < 6; i++) { const x = HX - 0.75 + i * 0.3; W.cyl(sg, 0.05, 0.055, 0.62, MARBLE, [x, 0.53, COLZ], null, 16); W.box(sg, 0.14, 0.04, 0.14, MARBLE, [x, 0.86, COLZ], 0.01); }
+      W.box(sg, 1.88, 0.1, 0.66, MARBLE, [HX, 0.93, HZ + 0.02], 0.02);
+      W.box(sg, 1.9, 0.04, 0.02, BLUE, [HX, 0.93, COLZ + 0.07], 0.01);
+      W.put(sg, W.gable(1.98, 0.3, 0.66), MARBLE, [HX, 0.98, HZ + 0.02]);
+      W.put(sg, new THREE.CircleGeometry(0.07, 20), W.paint(BLUE), [HX, 1.08, HZ + 0.355], null, false);
+
+      // ---- the grand piano in the middle left: a black curved case on three legs, lid up, a keyboard at the front
+      const flat = (parent, pts, r, d, y, color) => W.put(parent, W.prism(pts, r, d, Math.min(0.02, d / 3)), color, [0, y, 0], [Math.PI / 2, 0, 0]);
+      const piano = W.group(sg, [-1.05, 0, 0.12]), pi = W.group(piano, [-0.42, 0, -0.26]);
+      const OUT = [[0, 0], [0.82, 0], [0.92, 0.04], [0.98, 0.13], [0.94, 0.24], [0.72, 0.32], [0.52, 0.42], [0.42, 0.52], [0, 0.52]];
+      flat(pi, OUT, 0.04, 0.17, 0.52, LACQUER);
+      flat(pi, OUT.map(([x, y]) => [0.05 + x * 0.9, 0.04 + y * 0.85]), 0.03, 0.012, 0.612, '#c9a15e');
+      for (const [x, z] of [[0.08, 0.08], [0.08, 0.45], [0.86, 0.12]]) W.cyl(pi, 0.03, 0.035, 0.44, LACQUER, [x, 0.22, z], null, 10);
+      W.box(pi, 0.14, 0.06, 0.5, LACQUER, [-0.05, 0.5, 0.26], 0.015);
+      const KEYS = 8, keys = Array.from({ length: KEYS }, (_, k) => W.box(pi, 0.11, 0.03, 0.052, '#fbf8f0', [-0.06, 0.545, 0.06 + k * 0.057], 0.008));
+      [0.088, 0.145, 0.259, 0.316, 0.373, 0.487].forEach((z) => W.box(pi, 0.065, 0.025, 0.026, '#16171c', [-0.03, 0.568, z], 0.005));
+      const lid = W.group(pi, [0, 0.61, 0]); lid.rotation.x = -0.7;
+      flat(lid, OUT, 0.04, 0.024, 0.012, LACQUER);
+      // the loudness meter beside it: five lights from green to red on a little post
+      const meter = W.group(sg, [-0.3, 0, 0.22]);
+      W.cyl(meter, 0.12, 0.14, 0.06, PAL.slate, [0, 0.03, 0], null, 20); W.box(meter, 0.22, 0.62, 0.1, PAL.slate, [0, 0.37, 0], 0.03);
+      const lights = ['#5fa574', '#9fc47c', '#f0b040', '#f08a3e', '#e9573f'].map((c, i) => { const m = W.lampPaint(c, c); W.decal(meter, 0.15, 0.085, 0.02, m, [0, 0.13 + i * 0.11, 0.052]); return m; });
+      const forte = W.group(sg, [-0.82, 1.25, 0.2]);
+      W.plaque(forte, 'PIANOFORTE', 1.0, 0.28, [0, 0, 0], { bg: BLUE, fg: '#fff6e6', k: 0.6 });
+
+      // ---- homophony: four chord towers (three blocks each) and one gold melody ribbon that flows over their tops
+      const TX = [0.22, 0.62, 1.02, 1.42], TZ = 0.15, TINT = ['#9cc0de', '#6f9ecb', '#2c6ba0'];
+      const towers = TX.map((x) => TINT.map((c, j) => W.box(sg, 0.2, 0.12, 0.2, c, [x, 0.07 + j * 0.125, TZ], 0.03)));
+      const curve = new THREE.CatmullRomCurve3([[0.0, 0.47, TZ], [0.22, 0.5, TZ], [0.42, 0.53, TZ], [0.62, 0.6, TZ], [0.82, 0.62, TZ], [1.02, 0.57, TZ], [1.22, 0.62, TZ], [1.42, 0.53, TZ], [1.6, 0.48, TZ]].map((p) => new THREE.Vector3(...p)));
+      const SEG = 120, ribbonMat = W.lampPaint(GOLD, '#ffd27a'), ribbon = W.put(sg, new THREE.TubeGeometry(curve, SEG, 0.035, 8, false), ribbonMat, [0, 0, 0], null, false);
+      ribbon.visible = false; ribbonMat.emissiveIntensity = 0.35;
+      const rider = W.put(sg, new THREE.SphereGeometry(0.065, 16, 12), W.lampPaint('#fff2c8', '#ffe39a'), [0, 0, 0], null, false); rider.material.emissiveIntensity = 1; rider.visible = false;
+      const homo = W.group(sg, [0.82, 0.98, TZ + 0.05]);
+      W.plaque(homo, 'HOMOPHONY', 0.96, 0.28, [0, 0, 0], { bg: GOLD, fg: PAL.dark, k: 0.6 });
+
+      // ---- the five posters on easels at the front (q3); each hangs from a pivot on its easel's bar, so it can tip back
+      const PX = [-1.96, -0.98, 0, 0.98, 1.96], PZ = 1.3, posters = {};
+      FORMS.forEach((f, i) => {
+        const x = PX[i];
+        for (const s of [-1, 1]) W.cyl(sg, 0.014, 0.018, 0.36, GOLD, [x + s * 0.3, 0.18, PZ - 0.03], null, 8);
+        W.box(sg, 0.72, 0.03, 0.06, GOLD, [x, 0.3, PZ - 0.02], 0.01);
+        const pivot = W.group(sg, [x, 0.3, PZ]), g = W.group(pivot, [0, 0.18, 0]);
+        W.plaque(g, f.label.toUpperCase(), 0.88, 0.3, [0, 0, 0], { bg: '#fff9ee', fg: BLUE, frame: BLUE, k: 0.55 });
+        const halo = W.lampPaint(BLUE, '#ffd27a'); W.decal(g, 0.98, 0.4, 0.05, halo, [0, 0, -0.035]);
+        W.pickable(W.hitbox(sg, 0.94, 0.72, 0.5, [x, 0.36, PZ]), 'form:' + f.id);
+        posters[f.id] = { pivot, g, halo, x, order: NEW.indexOf(f.id) };
+      });
+
+      const pop = (t, t0) => (t0 == null ? 0 : K.spring(t - t0, 2.3, 0.5));
+      const show = (g, k) => { g.visible = k > 0.001; g.scale.setScalar(Math.max(0.001, k)); };
+      return (t, A, D) => {
+        const a1 = A('q1'), a2 = A('q2'), a3 = A('q3'), draft = D('q3') || [];
+        // q1: each tower stacks up block by block on its chord; the ribbon draws itself over the tops with a bright note riding it
+        towers.forEach((blocks, i) => blocks.forEach((m, j) => {
+          const k = a1 ? pop(t, CH(a1, i) + j * 0.06) : 0;
+          m.visible = k > 0.001; m.scale.setScalar(Math.max(0.001, k));
+          m.position.y = 0.08 + j * 0.155 + (a1 ? 0.04 * W.bump(t, CH(a1, i) + 0.25, 0.25) : 0);
+        }));
+        const grow = a1 ? K.seg(t, CH(a1, 0), CH(a1, 3) + 0.5) : 0;
+        ribbon.visible = grow > 0; ribbon.geometry.setDrawRange(0, Math.ceil(grow * SEG) * 8 * 6);
+        ribbonMat.emissiveIntensity = 0.35 + 0.4 * W.dusk(t);
+        rider.visible = grow > 0 && grow < 1;
+        if (rider.visible) rider.position.copy(curve.getPointAt(grow));
+        show(homo, a1 ? pop(t, CH(a1, 3) + 0.55) : 0);
+
+        // q2: a soft press (one light, a gentle key dip), then a hard press (every light, a big dip and a hop); PIANOFORTE
+        const s0 = a2 ? SOFT(a2) : null, l0 = a2 ? LOUD(a2) : null;
+        keys.forEach((m, k) => { const d = a2 ? Math.max(k === 4 ? 0.5 * W.bump(t, s0, 0.3) : 0, [0, 2, 4, 7].includes(k) ? W.bump(t, l0, 0.35) : 0) : 0; m.position.y = 0.545 - 0.02 * d; });
+        piano.position.y = a2 ? 0.06 * W.bump(t, l0, 0.3) : 0;
+        lights.forEach((m, i) => {
+          const soft = a2 && i === 0 ? Math.exp(-Math.max(0, t - s0) * 2.5) * (t >= s0 ? 1 : 0) : 0;
+          const loud = a2 && t >= l0 + i * 0.05 ? Math.exp(-Math.max(0, t - l0 - 0.6) * 1.2) : 0;
+          m.emissiveIntensity = 0.05 + 1.4 * Math.max(soft, loud);
+        });
+        show(forte, a2 ? pop(t, l0 + 0.3) : 0);
+
+        // q3: chosen posters float; once checked, wrong picks wobble, OPERA and MOTET tip over backwards, and the three
+        // new forms light up gold one after another, each with a hop
+        for (const id in posters) {
+          const p = posters[id], chosen = a3 ? a3.value.includes(id) : draft.includes(id);
+          let y = 0.3, tip = 0, hop = 0, rz = 0, lit = 0;
+          if (!a3) { if (chosen) y += 0.1 + 0.025 * Math.sin(t * 5 + p.x * 3); }
+          else {
+            if (chosen) y += 0.1 * (1 - K.seg(t, a3.t, a3.t + 0.3));
+            if (p.order < 0) { if (chosen) rz = W.wobble(t, a3.t, 0.25); tip = K.seg(t, a3.t + 0.45, a3.t + 0.85, K.ease.in); }
+            else { hop = 0.22 * W.bump(t, RING(a3, p.order), 0.35); lit = K.seg(t, RING(a3, p.order), RING(a3, p.order) + 0.15); }
+          }
+          p.pivot.position.y = y + hop; p.pivot.rotation.set(-1.45 * tip, 0, rz);
+          p.pivot.scale.setScalar(1 + 0.05 * W.hover('form:' + id));
+          p.halo.emissiveIntensity = 1.6 * lit + 0.2 * W.dusk(t) * lit;
+        }
+        hallDoor.emissiveIntensity = (a3 ? 1.3 * K.seg(t, RING(a3, 2) + 0.3, RING(a3, 2) + 0.7) : 0) + 0.5 * W.dusk(t);
+      };
+    },
+
+    sound(k, q, a) {
+      const keyNote = (n, t, g = 1, dur = 1.1) => { k.tone(t, { f: n, type: 'triangle', dur, a: 0.004, hold: 0.04, gain: 0.07 * g, verb: 0.3 }); k.tone(t, { f: k.hz(n) * 2, type: 'sine', dur: dur * 0.6, a: 0.004, hold: 0.02, gain: 0.02 * g, verb: 0.3 }); };
+      if (q.id === 'q1') {   // Twinkle: a clear tune on top, one simple chord under each pair of notes
+        [['C3', 'E3', 'G3'], ['C3', 'E3', 'G3'], ['F3', 'A3', 'C4'], ['C3', 'E3', 'G3']].forEach((ch, i) => { k.play('pop', CH(a, i), { gain: 0.15, f: 380 + i * 50 }); ch.forEach((n) => keyNote(n, CH(a, i), 0.55, 0.9)); });
+        ['C5', 'C5', 'G5', 'G5', 'A5', 'A5', 'G5'].forEach((n, j) => keyNote(n, CH(a, MEL[j]) + (j % 2) * 0.25, 1.1, j === 6 ? 1.4 : 0.5));
+        k.play('sparkle', CH(a, 3) + 0.55, { gain: 0.35 });
+      }
+      if (q.id === 'q2') {   // the same piano, soft and then loud: pressing harder plays louder
+        keyNote('E4', SOFT(a), 0.35);
+        ['C3', 'G3', 'C4', 'E4', 'G4'].forEach((n) => keyNote(n, LOUD(a), 1.6, 1.6));
+        k.play('thud', LOUD(a), { gain: 0.25, f: 110 });
+        for (let i = 0; i < 5; i++) k.play('blip', LOUD(a) + i * 0.05, { f: ['C6', 'D6', 'E6', 'G6', 'C7'][i], gain: 0.4 });
+      }
+      if (q.id === 'q3') {   // each new form announces itself as it reaches the hall
+        const bowed = (n, t, d, g = 1) => { k.tone(t, { f: n, type: 'sawtooth', dur: d, a: 0.05, hold: d * 0.6, gain: 0.03 * g, filter: 'lowpass', f2: 2200, verb: 0.35 }); k.tone(t, { f: n, type: 'triangle', detune: 5, dur: d, a: 0.05, hold: d * 0.6, gain: 0.03 * g, verb: 0.35 }); };
+        k.play('thud', a.t + 0.8, { gain: 0.2, f: 150 });   // OPERA and MOTET tip over
+        const t1 = RING(a, 0), t2 = RING(a, 1), t3 = RING(a, 2);
+        ['C3', 'G3', 'C4', 'E4', 'G4', 'C5'].forEach((n) => bowed(n, t1, 0.7, 1.2)); k.play('thud', t1, { gain: 0.35, f: 90 });   // symphony: the whole orchestra
+        keyNote('E5', t2, 0.9, 0.5); keyNote('G5', t2 + 0.15, 0.9, 0.5); bowed('C5', t2 + 0.3, 0.4); keyNote('C3', t2, 0.5, 0.8);   // sonata: piano and a violin
+        ['C3', 'G3', 'E4', 'C5'].forEach((n) => bowed(n, t3, 0.8, 1.1));   // string quartet: four strings
+        k.play('sparkle', t3 + 0.4, { gain: 0.3 });
+      }
+    },
+  });
+}
+
+});</script>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+window.THREE = THREE;
+for (const f of window.__parts) f();
+const CONFIG = {"id": "eras-4-6", "kind": "Bell ringer", "deck": "Five Eras, Five Sounds", "name": "Time Travel Town", "hub": ["FIVE ERAS", "FIVE SOUNDS", "1400", "1920"], "turnIn": "Take a screenshot here and attach it to your Schoology assignment.", "label": "Slides 4\u20136", "slides": [4, 5, 6]};
+
+// ---------------------------------------------------------------- the games and their questions
+const games = CONFIG.slides.map((n) => window.BELL.games[n]).filter(Boolean);
+const QS = [];
+games.forEach((g, k) => g.questions.forEach((q) => QS.push({ g, k, q, id: 's' + g.slide + '-' + q.id })));
+const byId = Object.fromEntries(QS.map((x) => [x.id, x]));
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const label = (q, id) => { const o = (q.options || []).find((o) => o.id === String(id)); return o ? o.label.replace(/^\S+\s(?=[A-Z])/u, (m) => (/^[A-Za-z]/.test(m) ? m : '')) : String(id); };
+
+// grading: every question is simply correct or incorrect
+const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+function grade(q, v) {
+  if (q.kind === 'choose') return String(v) === String(q.answer);
+  if (q.kind === 'type') { const s = norm(v), ok = [q.answer].concat(q.accept || []).map(norm); return s.length >= 3 && ok.some((a) => s === a || s === a + 's' || (a.length >= 5 && (lev(s, a) <= 2 || lev(s, a + 's') <= 2))); }
+  if (q.kind === 'pick' || q.kind === 'beats') return sameSet(v.map(String), q.answer.map(String));
+  if (q.kind === 'count') return v.length >= q.range[0] && v.length <= q.range[1];
+  return false;
+}
+function summary(q) {   // the line on the score card: the question and its right answer
+  if (q.kind === 'choose') return q.item ? `${q.item.text} → ${label(q, q.answer)}` : `${q.prompt} ${label(q, q.answer)}`;
+  if (q.kind === 'type') return `Key word: ${q.answer}`;
+  if (q.kind === 'pick') return `${q.prompt.replace(/[.:]?\s*$/, '')}: ${q.answer.map((x) => label(q, x)).join(', ')}`;
+  if (q.kind === 'count') return `${q.prompt.split('?')[0]}? About ${Math.round(q.answer / q.total * 100)}% (${q.answer} of ${q.total})`;
+  if (q.kind === 'beats') return `Backbeat: beats ${q.answer.join(' and ')}`;
+  return q.prompt;
+}
+function said(q, v) {   // what the student gave, for an incorrect answer
+  if (q.kind === 'choose') return label(q, v);
+  if (q.kind === 'type') return `“${v}”`;
+  if (q.kind === 'pick') return v.map((x) => label(q, x)).join(', ');
+  if (q.kind === 'count') return `${v.length} of ${q.total} (${Math.round(v.length / q.total * 100)}%)`;
+  if (q.kind === 'beats') return 'beats ' + v.join(' and ');
+  return String(v);
+}
+
+// ---------------------------------------------------------------- saved progress (this device only)
+const KEY = '50s-bell-' + CONFIG.id;
+const fresh = (attempt) => ({ v: 1, name: '', attempt, started: null, finished: null, answers: {} });
+let store; try { store = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!store || store.v !== 1) store = fresh(1);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+// ---------------------------------------------------------------- the 3D world
+const style = window.BELL.makeStyle(games, { hub: CONFIG.hub });
+let world = null; const build0 = style.build; style.build = (S) => (world = build0.call(style, S));
+const T0 = performance.now(), now = () => (performance.now() - T0) / 1000 + 1;
+window.G = window.BELL.blankG();
+const G = window.G;
+const canvas = $('#cv');
+const S = await window.K.run(canvas, style, { samples: 1, width: 1280, height: 720 });
+world.setLiveTilt(5);
+window.seek = (t) => S.seek(t);
+let last = 0;
+(function frame(ms) { if (ms - last > 30) { last = ms; S.seek(now()); } requestAnimationFrame(frame); })(0);
+
+// ---------------------------------------------------------------- sound: one kit for the whole session
+// Every sound is placed on the AUDIO clock: a game time g becomes "now on the audio clock + (g - now on the game
+// clock)", so sounds land on their picture even if the two clocks drift (a slow audio device, a paused tab).
+// The room tone and record crackle are kept only a few seconds ahead, never scheduled for the whole session.
+let AU = null, SOUND_ON = true;
+try { SOUND_ON = localStorage.getItem('50s-bell-sound') !== 'off'; } catch (e) {}
+function audio() {
+  if (AU) { if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); return AU; }
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const out = ctx.createGain(); out.gain.value = SOUND_ON ? 1 : 0; out.connect(ctx.destination);
+    const kit = window.SOUND.kit(ctx, { start: 0, delay: 0, dest: out });
+    const base = ctx.currentTime;
+    const at = (g) => ctx.currentTime - base + 0.05 + (g - now());      // game time -> the kit's own clock
+    const k = {
+      play: (name, g, o) => kit.play(name, at(g), o),
+      tone: (g, p) => kit.tone(at(g), p),
+      noise: (g, p) => kit.noise(at(g), p),
+      music: (name, g0, g1, p) => { const a = at(g0); kit.music(name, a, a + (g1 - g0), p); },
+      bed: (name, g0, g1, p) => { const a = at(g0); kit.bed(name, a, a + (g1 - g0), p); },
+      withMinor: kit.withMinor, hz: kit.hz, vo: false,
+    };
+    AU = { ctx, out, k, ambTo: 0 };
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    // iPhone and iPad: a silent media element moves Web Audio onto the playback channel, so the ring/silent
+    // switch does not mute the game
+    try { const el = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'); el.loop = true; el.play().catch(() => {}); AU.el = el; } catch (e) {}
+    ambience();
+  } catch (e) { console.warn('no audio', e); AU = null; }
+  return AU;
+}
+function ambience() {
+  if (!AU || !store.started) return;
+  const k = AU.k, end = now() + 10;
+  while (AU.ambTo < end) {
+    const g0 = Math.max(AU.ambTo, now()), len = 5;
+    k.noise(g0, { dur: len + 0.4, color: 'brown', filter: 'lowpass', f: 320, gain: 0.07, a: 0.35, hold: len - 0.3, bus: 'amb' });
+    for (let x = Math.random() * 0.3; x < len; x += 0.12 + Math.random() * 0.45) k.noise(g0 + x, { dur: 0.006, filter: 'highpass', f: 2500, gain: 0.05 * Math.random(), bus: 'amb' });
+    AU.ambTo = g0 + len;
+  }
+}
+setInterval(ambience, 2500);
+const sfx = (fn) => { const a = audio(); if (a) try { fn(a.k); } catch (e) { console.warn(e); } };
+// any tap or key wakes a context the browser has paused
+for (const ev of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(ev, () => { if (AU && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); }, { passive: true });
+$('#snd').onclick = () => { SOUND_ON = !SOUND_ON; try { localStorage.setItem('50s-bell-sound', SOUND_ON ? 'on' : 'off'); } catch (e) {} if (AU) AU.out.gain.value = SOUND_ON ? 1 : 0; else if (SOUND_ON && store.started) audio(); sndLabel(); };
+const sndLabel = () => { $('#snd').textContent = SOUND_ON ? '🔊 Sound' : '🔇 Muted'; $('#snd').setAttribute('aria-pressed', String(SOUND_ON)); };
+sndLabel();
+
+// ---------------------------------------------------------------- layout: overlay text scales with the picture
+const stage = $('#stage'), holder = $('#holder');
+function fit() {
+  const stacked = window.matchMedia('(max-aspect-ratio: 5/4)').matches;
+  for (const id of ['cap', 'fb', 'tray']) { const el = $('#' + id); if (stacked) { if (el.parentElement !== holder) holder.appendChild(el); } else if (el.parentElement !== stage) stage.appendChild(el); }
+  if (!stacked) $('#cap').appendChild($('#tray'));   // the answer buttons go inside the question card
+  holder.style.display = stacked ? 'block' : 'contents';
+  stage.style.setProperty('--u', stage.clientWidth / 100 + 'px');
+}
+window.addEventListener('resize', fit); fit();
+
+// ---------------------------------------------------------------- the header: one dot per question, and a clock
+function dots() {
+  $('#dots').innerHTML = QS.map((x) => { const a = store.answers[x.id]; return `<i class="${a ? (a.ok ? 'y' : 'n') : ''}${G.cur === x.id ? ' c' : ''}" title="${esc(x.g.title)}"></i>`; }).join('');
+}
+setInterval(() => {
+  const c = $('#clock'); if (!store.started) { c.hidden = true; return; }
+  const s = Math.floor(((store.finished || Date.now()) - store.started) / 1000); c.hidden = false; c.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}, 1000);
+
+// ---------------------------------------------------------------- the flow: title, stops, drives, finale, score card
+const cap = $('#cap'), tray = $('#tray'), fb = $('#fb');
+const setCap = (k, p) => { cap.hidden = false; $('#capK').textContent = k; $('#capP').textContent = p; };
+const later = (s, fn) => setTimeout(fn, s * 1000);
+let busy = false;
+
+function titleScreen() {
+  const n = QS.length, back = store.started && !store.finished;
+  $('#titleSheet').innerHTML = `<h2 class="fd"><span>${esc(CONFIG.name || 'Bell ringer')}</span></h2>
+    <p class="soft">${esc(CONFIG.kind || 'Bell ringer')} · ${esc(CONFIG.deck)} · ${esc(CONFIG.label)}</p>
+    <p>Drive the little town on the turntable, one stop per slide. <b>${n} questions</b>, each marked <b>correct or incorrect</b> on your first try.</p>
+    ${back ? `<p><b>Welcome back, ${esc(store.name)}</b><br>You have answered ${Object.keys(store.answers).length} of ${n}.</p><div class="row"><button class="big" id="go">Keep going ▶</button></div>`
+      : `<label for="nm">Your name <span class="soft" style="font-weight:400">(first name and last initial)</span></label>
+    <div class="row"><input id="nm" maxlength="40" autocomplete="off" value="${esc(store.name || '')}"><button class="big" id="go">Drop the needle ▶</button></div><p class="err" id="er" aria-live="polite"></p>`}
+    <p class="soft" style="font-size:14px;margin-top:14px">Tap things in the picture or use the buttons. Turn your sound on.</p>`;
+  const go = () => {
+    if (!back) {
+      const v = ($('#nm').value || '').trim().replace(/\s+/g, ' ');
+      if (v.length < 2) { $('#er').textContent = 'Type your name to start.'; $('#nm').focus(); return; }
+      store.name = v; store.started = Date.now(); save();
+    }
+    $('#title').hidden = true; begin(back);
+  };
+  $('#go').onclick = go; const nm = $('#nm'); if (nm) nm.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+}
+
+function begin(resumed) {
+  const t = now();
+  // restore answers from an earlier visit: they are already played out
+  for (const x of QS) { const a = store.answers[x.id]; if (a) G.ans[x.id] = { t: -100, ok: a.ok, value: a.value }; }
+  const firstOpen = QS.find((x) => !store.answers[x.id]);
+  games.forEach((g, k) => { if (QS.filter((x) => x.k === k).every((x) => store.answers[x.id])) G.done[k] = -100; });
+  if (!firstOpen) { G.start = -100; G.at = games.length - 1; G.dusk = -100; showCard(); return; }
+  G.at = firstOpen.k; G.start = t;
+  sfx((k) => { k.play('tock', t, { gain: 0.5, f: 700 }); k.play('whoosh', t + 0.1, { gain: 0.4, dur: 1.2 }); });
+  setCap('Here we go', 'The needle drops…');
+  later(2.9, () => stopIntro(firstOpen.k));
+}
+
+function stopIntro(k) {
+  const g = games[k];
+  setCap(`${k + 1} · ${g.title} · Slide ${g.slide}`, '');
+  ask(QS.find((x) => x.k === k && !store.answers[x.id]));
+}
+
+function ask(x) {
+  G.cur = x.id; dots();
+  const q = x.q, g = x.g;
+  setCap(`${x.k + 1} · ${g.title} · Slide ${g.slide}`, q.prompt);
+  fb.className = 'ov fb'; busy = false;
+  let html = '';
+  if (q.item) html += `<div class="item">${q.item.swatch ? `<i style="background:${q.item.swatch}"></i>` : ''}<span>${esc(q.item.text)}</span></div>`;
+  if (q.kind === 'choose') html += q.options.map((o, i) => `<button class="opt${o.color ? ' sw' : ''}" data-v="${esc(o.id)}"${o.color ? ` style="background:${o.color}"` : ''}>${esc(o.label)}</button>`).join('');
+  if (q.kind === 'type') html += `<input class="field" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(q.placeholder || 'Type here')}"><button class="opt go" id="sub">Light it up</button>`;
+  if (q.kind === 'pick') html += q.options.map((o) => `<button class="opt" data-t="${esc(o.id)}" aria-pressed="false">${esc(o.label)}</button>`).join('') + `<span class="count" id="pc"></span><button class="opt go" id="sub" disabled>Check</button>`;
+  if (q.kind === 'count') html += `<span class="note">${esc(q.ref || '')}</span><button class="opt" id="less" aria-label="Remove an antenna">−</button><span class="count" id="pc"></span><button class="opt" id="more" aria-label="Add an antenna">+</button><button class="opt go" id="sub" disabled>${esc(q.go || 'Check')}</button>`;
+  if (q.kind === 'beats') html += [1, 2, 3, 4].map((b) => `<button class="pad" data-b="${b}" aria-pressed="false">${b}</button>`).join('') + `<button class="opt go" id="sub" disabled>▶ Play it</button>`;
+  tray.innerHTML = html;
+  if (q.kind === 'choose') tray.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => answer(x, b.dataset.v); });
+  if (q.kind === 'type') { const ty = $('#ty'); $('#sub').onclick = () => ty.value.trim() && answer(x, ty.value.trim()); ty.onkeydown = (e) => { if (e.key === 'Enter' && ty.value.trim()) answer(x, ty.value.trim()); }; setTimeout(() => ty.focus({ preventScroll: true }), 50); }
+  if (q.kind === 'pick') { G.draft[x.id] = []; tray.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => toggle(x, b.dataset.t); }); $('#sub').onclick = () => answer(x, G.draft[x.id].slice()); }
+  if (q.kind === 'count') { G.draft[x.id] = []; $('#more').onclick = () => { const d = G.draft[x.id]; for (let i = 0; i < q.total; i++) if (!d.includes(i)) { toggle(x, i); break; } }; $('#less').onclick = () => { const d = G.draft[x.id]; if (d.length) toggle(x, d[d.length - 1]); }; $('#sub').onclick = () => answer(x, G.draft[x.id].slice()); }
+  if (q.kind === 'beats') { G.draft[x.id] = []; tray.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => toggle(x, +b.dataset.b); }); $('#sub').onclick = () => answer(x, G.draft[x.id].slice().sort()); }
+  refresh(x);
+}
+function toggle(x, v) {
+  if (busy || G.cur !== x.id) return;
+  const q = x.q, d = G.draft[x.id], i = d.indexOf(v), limit = q.kind === 'pick' ? q.count : q.kind === 'beats' ? 2 : Infinity;
+  if (i >= 0) d.splice(i, 1); else if (d.length < limit) d.push(v); else { flash(`You can pick ${limit}. Tap one to take it back.`); return; }
+  sfx((k) => k.play(i >= 0 ? 'tick' : 'pop', now(), { gain: 0.35 }));
+  refresh(x);
+}
+function refresh(x) {
+  const q = x.q, d = G.draft[x.id] || [];
+  if (q.kind === 'pick') { tray.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', String(d.includes(b.dataset.t)))); $('#pc').textContent = `${d.length} of ${q.count} chosen`; $('#sub').disabled = d.length !== q.count; }
+  if (q.kind === 'count') { $('#pc').innerHTML = `<span>${d.length}</span> of ${q.total} ${esc(q.unit || '')} = <span>${Math.round(d.length / q.total * 100)}%</span>`; $('#sub').disabled = !d.length; }
+  if (q.kind === 'beats') { tray.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-pressed', String(d.includes(+b.dataset.b)))); $('#sub').disabled = d.length !== 2; }
+}
+function flash(text) { fb.className = 'ov fb n show'; fb.innerHTML = `<b>${esc(text)}</b>`; setTimeout(() => { if (fb.textContent === text) fb.className = 'ov fb'; }, 1600); }
+
+function answer(x, value) {
+  if (busy || store.answers[x.id]) return;
+  busy = true;
+  const q = x.q, ok = grade(q, value), t = now();
+  G.ans[x.id] = { t, ok, value }; delete G.draft[x.id];
+  store.answers[x.id] = { ok, value }; save(); dots();
+  tray.querySelectorAll('button,input').forEach((b) => { b.disabled = true; });
+  if (q.kind === 'choose') tray.querySelectorAll('[data-v]').forEach((b) => { if (b.dataset.v === String(value)) b.setAttribute('aria-pressed', 'true'); });
+  sfx((k) => { if (x.g.sound) x.g.sound(k, q, G.ans[x.id]); k.play(ok ? 'success' : 'error', t + 0.05, { gain: ok ? 0.45 : 0.6 }); });
+  fb.className = 'ov fb show ' + (ok ? 'y' : 'n');
+  fb.innerHTML = `<b>${ok ? '✓ Correct!' : '✗ Not quite.'}</b>${esc(q.explain || '')}`;
+  const hold = { choose: 2.0, type: 2.8, pick: 4.2, count: 2.6, beats: 5.4 }[q.kind] || 2.2;
+  later(hold, next);
+}
+
+function next() {
+  const x = QS.find((y) => !store.answers[y.id]), k = G.at;
+  fb.className = 'ov fb';
+  if (x && x.k === k) { ask(x); return; }
+  // this stop is done: its sign flips, then the car drives on (or the evening comes)
+  G.cur = null; tray.innerHTML = ''; dots();
+  const t = now(); G.done[k] = t;
+  const notes = ['C6', 'E6', 'G6', 'A6', 'C7', 'E7', 'G7', 'A7'];
+  sfx((s) => { s.play('swish', t, { gain: 0.45 }); s.play('tock', t + 0.2, { gain: 0.5, f: 760 }); s.play('ding', t + 0.2, { gain: 0.55, f: notes[k % notes.length] }); });
+  if (!x) { setCap('All stops done!', 'The lights come on in town…'); later(1.2, finale); return; }
+  setCap('Next stop', `${x.k + 1} · ${x.g.title}`);
+  later(1.1, () => drive(k));
+}
+function drive(k) {
+  const t = now(), d = window.BELL.TRAVEL;
+  G.leave = t;
+  sfx((s) => {
+    for (const [f, g] of [[1, 0.04], [2.02, 0.018]]) s.tone(t - 0.1, { f: [[0, 58 * f], [d * 0.3, 118 * f], [d * 0.7, 108 * f], [d + 0.15, 52 * f]], type: 'sawtooth', dur: d + 0.3, a: 0.12, hold: d - 0.2, gain: g, filter: 'lowpass', f2: 520, q: 2 });
+    s.noise(t, { dur: d, color: 'brown', filter: 'bandpass', f: 300, q: 0.8, gain: 0.06, a: 0.5, hold: d - 1.2 });
+    for (let i = 0; i < 5; i++) s.play('pop', t + 0.04 + i * 0.13, { gain: 0.16, f: 240 - i * 12 });
+    s.play('swish', t + d - 0.35, { gain: 0.25, dur: 0.3 });
+    s.music('pad', t, t + d + 0.6, { bpm: 120, gain: 0.5 });
+  });
+  later(d + 0.05, () => { G.at = k + 1; G.leave = null; later(0.35, () => stopIntro(k + 1)); });
+}
+function finale() {
+  const t = now(); G.dusk = t; store.finished = Date.now(); save();
+  sfx((s) => { ['C6', 'E6', 'G6'].forEach((n, i) => s.play('click', t + 0.8 + i * 0.24, { gain: 0.35 })); s.play('success', t + 1.6, { gain: 0.6 }); s.music('pad', t, t + 6, { bpm: 100, gain: 0.6, chords: [['C4', 'E4', 'G4', 'B4'], ['F3', 'A3', 'C4', 'E4'], ['C4', 'E4', 'G4', 'C5']] }); });
+  later(5.2, showCard);
+}
+
+// ---------------------------------------------------------------- the score card
+function resultsText() {
+  const n = QS.length, c = QS.filter((x) => store.answers[x.id] && store.answers[x.id].ok).length;
+  const lines = [`${CONFIG.deck}: ${(CONFIG.kind || 'Bell ringer').toLowerCase()} (${CONFIG.label})`, `Name: ${store.name}`, `Finished: ${new Date(store.finished || Date.now()).toLocaleString()}`, `Attempt: ${store.attempt}`, `Score: ${c} of ${n} correct (${Math.round(c / n * 100)}%)`, ''];
+  QS.forEach((x, i) => { const a = store.answers[x.id]; lines.push(`${i + 1}. ${a && a.ok ? 'correct' : 'incorrect'} - ${summary(x.q)}${a && !a.ok ? ` (answered: ${said(x.q, a.value)})` : ''}`); });
+  return lines.join('\n');
+}
+function showCard() {
+  cap.hidden = true; tray.innerHTML = ''; G.cur = null; dots();
+  const n = QS.length, c = QS.filter((x) => store.answers[x.id] && store.answers[x.id].ok).length;
+  const when = new Date(store.finished || Date.now()).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  // one block per slide, laid out in columns so the whole card fits on one screen for a screenshot
+  const blocks = games.map((g, k) => {
+    const items = QS.filter((x) => x.k === k).map((x) => {
+      const a = store.answers[x.id], ok = a && a.ok, i = QS.indexOf(x) + 1;
+      return `<li class="${ok ? 'y' : 'n'}"><span class="m">${ok ? '✓' : '✗'}</span><span>${i}. ${esc(summary(x.q))}${a && !ok ? `<small>You answered: ${esc(said(x.q, a.value))}</small>` : ''}</span></li>`;
+    }).join('');
+    return `<div class="blk"><h3>Slide ${g.slide} · ${esc(g.title)}</h3><ul>${items}</ul></div>`;
+  }).join('');
+  $('#cardSheet').classList.add('wide'); $('#cardSheet').classList.toggle('dense', QS.length > 18);
+  $('#cardSheet').innerHTML = `<div class="cardhead"><div><h2 class="fd">Score card</h2>
+    <p><b>${esc(store.name)}</b> · ${esc(when)} · Attempt ${store.attempt}</p></div>
+    <p class="score">${c} of ${n} correct · ${Math.round(c / n * 100)}%</p></div>
+    <p class="shot">${esc(CONFIG.turnIn || 'Take a screenshot here and attach it to your Schoology assignment.')}</p>
+    <div class="blocks">${blocks}</div>
+    <div class="row" style="margin-top:12px"><button class="big alt sm" id="copy">Copy results as text</button><button class="big alt sm" id="again">Start over</button></div>
+    <textarea id="out" readonly hidden aria-label="Results as text"></textarea>`;
+  $('#card').hidden = false;
+  $('#copy').onclick = async () => { const text = resultsText(), out = $('#out'); out.value = text; out.hidden = false; out.select(); try { await navigator.clipboard.writeText(text); $('#copy').textContent = 'Copied ✓'; } catch (e) { $('#copy').textContent = 'Select the text below and copy it'; } };
+  $('#again').onclick = () => { if (!confirm(`Start over? This will be attempt ${store.attempt + 1}. Your teacher sees the attempt number.`)) return; const name = store.name; store = fresh(store.attempt + 1); store.name = name; save(); location.reload(); };
+}
+
+// ---------------------------------------------------------------- tapping the picture
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pickAt(e) {
+  const x = G.cur && byId[G.cur]; if (!x || busy || !x.q.pick) return null;
+  const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  S.scene.updateMatrixWorld(); ray.setFromCamera(ndc, S.camera);
+  for (const h of ray.intersectObjects(world.picks, false)) { const p = h.object.userData.pick; if (p.stop === x.k && p.id.startsWith(x.q.pick + ':')) return { x, value: p.id.slice(x.q.pick.length + 1), p }; }
+  return null;
+}
+canvas.addEventListener('pointermove', (e) => { const h = pickAt(e); G.hover = h ? h.p : null; canvas.classList.toggle('hand', !!h); });
+canvas.addEventListener('pointerleave', () => { G.hover = null; });
+canvas.addEventListener('click', (e) => {
+  const h = pickAt(e); if (!h) return;
+  const q = h.x.q;
+  if (q.kind === 'choose') answer(h.x, h.value);
+  else if (q.kind === 'pick') toggle(h.x, h.value);
+  else if (q.kind === 'count') toggle(h.x, +h.value);
+});
+document.addEventListener('keydown', (e) => {
+  const x = G.cur && byId[G.cur]; if (!x || busy || e.target.tagName === 'INPUT') return;
+  if (x.q.kind === 'choose' && /^[1-9]$/.test(e.key)) { const o = x.q.options[+e.key - 1]; if (o) answer(x, o.id); }
+});
+
+// ---------------------------------------------------------------- go
+if (store.finished) { $('#title').hidden = true; begin(true); } else titleScreen();
+window.BELL_READY = true;
+</script>
+</body>
+</html>
