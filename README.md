@@ -94,8 +94,9 @@ Compiled so far: `1-2`.
 
 The music-history deck "Five Eras, Five Sounds" is kept in `eras/` the same way; compile it with
 `python3 tools/make_bell.py 1-3 --deck eras` and storyboard it with `bell/board.html?deck=eras&slides=1-3`.
-Its bell ringers are live at `https://50s.johnshawler.com/eras/<slides>/`. Slides 12 and 13 (review) and 14 (pop quiz)
-get no game. Compiled so far: `1-3`.
+Its bell ringers are live at `https://johnshawler.com/eras/<slides>` (the `eras-bell-ringers` Worker in
+`tools/worker-eras/`, which serves the GitHub Pages copy at `50s.johnshawler.com/eras/<slides>/`). Give teachers
+the johnshawler.com address. Slides 12 and 13 (review) and 14 (pop quiz) get no game. Compiled so far: `1-3`.
 
 `bell/board.html?slides=2-10` renders a storyboard still of every stop. `BELLRINGER_BRIEF.md` explains the whole
 system, how to write a new slide's game, and how to start the same thing for another PowerPoint.

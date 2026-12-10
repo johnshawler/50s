@@ -1,0 +1,10 @@
+{
+  // The "eras-bell-ringers" Worker forwards johnshawler.com/eras/<slides> to 50s.johnshawler.com/eras/<slides>/.
+  // The route only covers /eras/*, so the rest of johnshawler.com is not touched. Deploy: npx wrangler deploy
+  "name": "eras-bell-ringers",
+  "main": "src/index.js",
+  "account_id": "2d73d5268dae20c95060c5c73f540af4",
+  "compatibility_date": "2026-11-18",
+  "workers_dev": false,
+  "routes": [{ "pattern": "johnshawler.com/eras/*", "zone_name": "johnshawler.com" }]
+}

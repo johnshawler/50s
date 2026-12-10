@@ -209,7 +209,10 @@ also forwards `https://johnshawler.com/50s/<slides>` to `https://50s.johnshawler
 `fifties-bell-ringers` Worker in `tools/worker/` (route `johnshawler.com/50s/*`; deploy with `npx wrangler deploy`
 from that folder). A new deck can get the same short link by
 deploying a copy of that Worker with a new route and upstream: the brass deck's is `brass-bell-ringers` in
-`tools/worker-brass/` (route `johnshawler.com/brass/*`, upstream `https://50s.johnshawler.com/brass/`).
+`tools/worker-brass/` (route `johnshawler.com/brass/*`, upstream `https://50s.johnshawler.com/brass/`), and the
+"Five Eras, Five Sounds" deck's is `eras-bell-ringers` in `tools/worker-eras/` (route `johnshawler.com/eras/*`,
+upstream `https://50s.johnshawler.com/eras/`). When you hand a link to the teacher, give the johnshawler.com short
+link, not the 50s.johnshawler.com address.
 
 ## Traps already found
 
