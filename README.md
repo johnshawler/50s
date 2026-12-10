@@ -90,7 +90,7 @@ The brass-instruments deck is kept in `brass/` (its own `deck.json` and `games/`
 `python3 tools/make_bell.py 1-2 --deck brass` and storyboard it with `bell/board.html?deck=brass&slides=1-2`.
 Its bell ringers are live at `https://50s.johnshawler.com/brass/<slides>/` and at
 `https://johnshawler.com/brass/<slides>` (the `brass-bell-ringers` Worker in `tools/worker-brass/`).
-Compiled so far: `1-2`.
+Compiled so far: `1-2` and `4-5`.
 
 The music-history deck "Five Eras, Five Sounds" is kept in `eras/` the same way; compile it with
 `python3 tools/make_bell.py 1-3 --deck eras` and storyboard it with `bell/board.html?deck=eras&slides=1-3`.
